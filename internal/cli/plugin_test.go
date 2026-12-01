@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/twotwobread/learning-wiki/internal/config"
-	"github.com/twotwobread/learning-wiki/internal/obsidian"
+	"github.com/twotwobread/nika-skills/internal/config"
+	"github.com/twotwobread/nika-skills/internal/obsidian"
 )
 
 func TestInitWithoutPluginConsentDoesNotDownload(t *testing.T) {

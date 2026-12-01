@@ -1,81 +1,92 @@
-# Learning Wiki
+# Nika Skills
 
-pi/Codex에서 얻은 학습 내용을 로컬 Obsidian Vault에 저장하기 위한 설치 패키지.
+여러 프로젝트의 pi·Codex 세션에서 사용하는 개인 공통 스킬을 설치·업데이트하는 패키지.
+기존 Learning Wiki의 Go CLI, npm 플랫폼 패키지, CI/CD를 재사용합니다.
 
-> CLI·마법사, Vault 연결, 학습 자료 수집, 플러그인 설치 및 Linux x64/macOS arm64 npm 패키징 지원. 자체 코드 MIT 라이선스.
+현재 포함된 스킬은 **learning-capture** 하나입니다. 새로운 스킬·자동 세션 수집·자동 ingest는 이번 변경에 포함하지 않습니다.
 
-수집 스킬 설치·사용 방법: [학습 노트 수집](docs/capture.md).
+## 설치
 
-설치·로컬 패키징·배포: [npm 패키지](docs/npm.md).
+Node.js 22 이상. Linux/WSL x64와 macOS arm64 지원. 최종 사용자에게 Go·mise는 불필요합니다.
 
-`0.3.0` 발행 후 실행 (WSL Linux x64 또는 macOS arm64, Node.js 22 이상):
+새 npm 패키지 `0.4.0` 발행 후:
 
 ```bash
-npx @suyoung9137/learning-wiki@0.3.0 init
+npx @suyoung9137/nika-skills@0.4.0 init
+# 비대화형
+npx @suyoung9137/nika-skills@0.4.0 wiki init --vault "$HOME/Documents/LearningWiki" --create
 ```
 
-레지스트리 제공 여부: `npm view @suyoung9137/learning-wiki version`.
+현재 스킬은 Vault가 필요하므로 init은 기존 Vault 연결 마법사를 유지합니다.
+`wiki init`은 동일 기능의 명시적 진입점입니다. `--plugin`은 별도 설치 동의이며 기본값은 꺼짐입니다.
 
-버전별 변경 사항과 이전 버전 사용법: [GitHub Releases](https://github.com/twotwobread/learning-wiki/releases).
+발행 여부: `npm view @suyoung9137/nika-skills version`.
+발행 전에는 [로컬 패키징](docs/npm.md)으로 검증합니다.
 
-레지스트리 발행 전에는 [로컬 tarball 검증](docs/npm.md)으로 같은 버전을 실행할 수 있습니다.
+## 업데이트
 
-## 목표 흐름
+```bash
+npx @suyoung9137/nika-skills@latest status
+npx @suyoung9137/nika-skills@latest update
+```
 
-1. 지원 환경에서 npm 패키지의 설치 마법사를 실행합니다.
-2. 로컬 Vault 경로를 연결합니다.
-3. pi/Codex에서 수집 스킬을 호출해 학습 노트를 저장합니다.
-4. Obsidian의 Karpathy LLM Wiki 플러그인으로 노트를 ingest합니다.
-5. 생성된 위키를 Obsidian에서 읽고 탐색합니다.
+- npm 최신 버전 실행과 설치된 스킬 파일 갱신은 별개입니다. `update`를 실행해야 설치본이 갱신됩니다.
+- 설치 시 스킬별 `.nika-skills.json`에 배포 파일의 SHA-256을 기록합니다.
+- 이전 설치본을 수정하지 않았다면 새 패키지의 파일로 갱신합니다.
+- 로컬 수정·삭제·심볼릭 링크·손상된 설치 기록은 충돌로 중단합니다. 강제 덮어쓰기는 제공하지 않습니다.
+- `binding.json`, Vault 설정·템플릿·학습 노트·Obsidian 파일은 업데이트하지 않습니다.
+- 기존 learning-wiki 설치는 현재 배포본과 같은 스킬 파일만 안전하게 관리 대상으로 편입합니다. 다른 내용이면 보존하고 중단합니다.
+- 설치하지 않은 스킬은 update로 신규 설치하지 않습니다. 현재는 init으로 설치합니다.
+- status는 실행 중인 패키지에 포함된 스킬과 비교한 JSON을 출력합니다. 레지스트리를 직접 조회하지 않습니다.
+- 갱신 후 pi는 `/reload`, Codex는 필요하면 재시작합니다.
 
-## 지원 환경
+자세한 충돌 처리·이전 방법: [마이그레이션](docs/migration.md).
 
-- WSL Linux x64: Windows에서 Obsidian 실행, WSL에서 pi/Codex 및 설치 도구 실행. WSL에서 접근 가능한 Windows 측 로컬 디렉터리 사용.
-- macOS arm64: Mac에서 Obsidian과 pi/Codex 실행. Mac의 로컬 Vault 절대 경로 사용.
-- WSL에서는 Windows 드라이브 경로를 `wslpath`로 변환. 일반 Linux와 macOS에서는 해당 환경의 절대 경로 사용.
-- Go 코어 + 얇은 Node.js 실행 래퍼.
-- npm 플랫폼 패키지는 `linux/x64`, `darwin/arm64`로 분리. Windows 호스트에서의 WSL 실행 바이너리는 Linux용.
-- Obsidian 및 에이전트는 사용자가 미리 설치. 플러그인 활성화와 모델 인증도 사용자가 수행.
-- 위키 갱신은 Obsidian 플러그인이 담당하며, 초기에는 수동 ingest.
+## 구조
 
-Google Drive 등 동기화 제품은 의존성이 아닙니다. 설치 여부, 로그인, 미러링 및 동기화 상태를 검사하지 않습니다.
+```text
+skills/learning-capture/    # 스킬 원본: SKILL.md, scripts/
+templates/                 # 기본 학습 노트 템플릿
+cmd/nika-skills/           # Go CLI 진입점
+internal/                  # 설치·업데이트·Vault·Obsidian 지원
+npm/nika-skills/           # 얇은 Node 런처
+npm/nika-skills-*/         # 플랫폼별 Go 바이너리 메타데이터
+scripts/                   # 패키징·배포·종단 간 검증
+.github/workflows/         # Linux/macOS CI 및 태그 배포
+```
 
-## 책임 경계
+스킬과 템플릿은 각 디렉터리의 Go embed로 바이너리에 직접 포함합니다. 배포용 사본을 수동 관리하지 않습니다.
+수정 원본은 이 저장소이며 `~/.agents/skills/`는 설치본입니다.
 
-| 구성 요소 | 역할 |
-| --- | --- |
-| Go 설치 도구 | 환경·경로 검사, 설정, Vault 준비, 스킬·템플릿 설치, 플러그인 설치 지원 |
-| Node.js 래퍼 | 플랫폼 바이너리 선택, 인자·표준 입출력·종료 코드 전달 |
-| 수집 스킬 | 학습 맥락·예시·근거·검증 상태를 포함한 Markdown 작성 |
-| Obsidian LLM Wiki | 노트 ingest, 위키 생성·통합·연결 |
-| 사용자 선택 동기화 도구 | 파일 동기화 |
+## Learning Wiki의 책임 경계
 
-상시 실행 서버, 자체 위키 엔진, 과거 세션 전체 자동 수집, 자동 ingest는 첫 버전에 포함하지 않습니다.
+- 수집 스킬: 명시적으로 요청한 학습 내용을 근거·예시·불확실성과 함께 정제해 저장
+- Vault `sessions/`: 원본 학습 Markdown
+- Obsidian LLM Wiki: 수동 ingest 후 `wiki/` 생성·통합·연결
+- 동기화: 사용자가 선택한 도구 담당
 
-## 원본 중심 설계
+원문 전체 로그·시크릿을 수집하지 않습니다. 위키의 정확성, 클라우드 동기화, Obsidian ingest 성공을 로컬 저장만으로 보증하지 않습니다.
 
-- 핵심 자산은 `sessions/`의 학습 원본 Markdown. 질문·예시·이해 과정·근거 품질에 집중.
-- `wiki/` 및 `wiki/sources/`는 외부 플러그인이 가공한 결과. 정확성을 자동 보증하지 않으며 원본으로 확인.
-- 플러그인의 위키 생성 품질을 직접 튜닝하거나 자체 엔진으로 대체하는 작업은 현재 범위 밖.
-- 원본은 향후 다른 로컬 위키나 에이전트 질의응답에서도 재사용 가능하도록 유지.
+## 개발·배포
 
-플러그인 설치: [Obsidian 연결](docs/obsidian.md).
+```bash
+mise trust
+mise install
+mise exec -- go test ./...
+mise exec -- go vet ./...
+mise exec -- npm ci --ignore-scripts --no-audit --no-fund
+mise exec -- npm test
+mise exec -- npm run pack:local
+mise exec -- npm run test:package
+```
 
-## 저장 원칙
+CI는 Linux x64·macOS arm64에서 검사합니다. 안정 버전 `vX.Y.Z` 태그는 검증된 동일 tarball을 Environment 승인 후 npm OIDC로 배포합니다.
+저장소 이름과 npm 패키지 이름 변경에 필요한 **Trusted Publisher 재설정·최초 패키지 발행**은 별도 운영 작업입니다.
 
-- Vault: `sessions/`에 학습 노트, `templates/`에 템플릿, `wiki/`는 플러그인 관리 영역.
-- 기기별 절대 경로는 해당 환경의 사용자 설정에 저장하고 공유 스킬에 하드코딩하지 않습니다.
-- 비밀키와 원문 세션 로그를 기본적으로 Vault에 저장하지 않습니다.
-- 설치 재실행으로 기존 문서나 설정을 덮어쓰지 않습니다.
-- 기존 `.obsidian` 파일 보존. 기존 플러그인은 덮어쓰거나 업데이트하지 않음. 불완전한 설치는 수동 검토 안내.
-- 플러그인은 출처·라이선스·버전·배포 파일을 검토하고 사용자 동의 후 설치합니다.
-- 플러그인 활성화나 보안 동의를 우회하지 않습니다.
-- 파일 접근 검사 성공을 클라우드 동기화 성공으로 표현하지 않습니다.
+- [학습 노트 수집](docs/capture.md)
+- [npm 패키지·배포 설정](docs/npm.md)
+- [기존 설치 마이그레이션](docs/migration.md)
+- [개발 환경](docs/development.md)
+- [Obsidian 연결](docs/obsidian.md)
 
-## 개발 계획
-
-[구현 순서 및 완료 기준](docs/implementation-plan.md)을 참고하세요.
-
-개발 환경은 mise로 관리합니다. [개발 환경 설정](docs/development.md)을 참고하세요.
-
-Go module: `github.com/twotwobread/learning-wiki`. npm scope: `@suyoung9137`. 공개 패키지 3개와 private 개발용 루트 패키지로 구성. 라이선스: [MIT](LICENSE).
+npm scope: `@suyoung9137` · Go module: `github.com/twotwobread/nika-skills` · [MIT](LICENSE)

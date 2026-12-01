@@ -8,7 +8,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 
 const require = createRequire(import.meta.url);
-const { resolveBinary } = require('../npm/learning-wiki/bin/learning-wiki.cjs');
+const { resolveBinary } = require('../npm/nika-skills/bin/nika-skills.cjs');
 
 test('unsupported platforms fail with a semantic error before resolution', () => {
   assert.throws(() => resolveBinary('win32', 'x64'), { code: 'UNSUPPORTED_PLATFORM' });
@@ -17,13 +17,13 @@ test('unsupported platforms fail with a semantic error before resolution', () =>
 
 test('selects the matching binary package for Linux x64 and macOS arm64', () => {
   for (const [platform, arch, expected] of [
-    ['linux', 'x64', '@suyoung9137/learning-wiki-linux-x64/bin/learning-wiki'],
-    ['darwin', 'arm64', '@suyoung9137/learning-wiki-darwin-arm64/bin/learning-wiki'],
+    ['linux', 'x64', '@suyoung9137/nika-skills-linux-x64/bin/nika-skills'],
+    ['darwin', 'arm64', '@suyoung9137/nika-skills-darwin-arm64/bin/nika-skills'],
   ]) {
     let requested;
-    const result = resolveBinary(platform, arch, specifier => { requested = specifier; return '/fixture/learning-wiki'; });
+    const result = resolveBinary(platform, arch, specifier => { requested = specifier; return '/fixture/nika-skills'; });
     assert.equal(requested, expected);
-    assert.equal(result, '/fixture/learning-wiki');
+    assert.equal(result, '/fixture/nika-skills');
   }
 });
 
@@ -32,19 +32,19 @@ test('missing platform package has an actionable error classification', () => {
 });
 
 async function fixture(t, body = 'process.stdout.write(JSON.stringify(process.argv.slice(2))); process.stderr.write("diagnostic"); process.exitCode = 7;') {
-  const dir = await mkdtemp(join(tmpdir(), 'learning-wiki-launcher-'));
+  const dir = await mkdtemp(join(tmpdir(), 'nika-skills-launcher-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
-  const launcher = join(dir, 'bin/learning-wiki.cjs');
+  const launcher = join(dir, 'bin/nika-skills.cjs');
   await mkdir(join(dir, 'bin'));
-  await copyFile(new URL('../npm/learning-wiki/bin/learning-wiki.cjs', import.meta.url), launcher);
-  await copyFile(new URL('../npm/learning-wiki/bin/targets.json', import.meta.url), join(dir, 'bin/targets.json'));
+  await copyFile(new URL('../npm/nika-skills/bin/nika-skills.cjs', import.meta.url), launcher);
+  await copyFile(new URL('../npm/nika-skills/bin/targets.json', import.meta.url), join(dir, 'bin/targets.json'));
   const packageName = process.platform === 'darwin' && process.arch === 'arm64'
-    ? '@suyoung9137/learning-wiki-darwin-arm64'
-    : '@suyoung9137/learning-wiki-linux-x64';
+    ? '@suyoung9137/nika-skills-darwin-arm64'
+    : '@suyoung9137/nika-skills-linux-x64';
   const binaryDir = join(dir, 'node_modules', packageName);
   await mkdir(join(binaryDir, 'bin'), { recursive: true });
   await writeFile(join(binaryDir, 'package.json'), JSON.stringify({ name: packageName, version: '0.2.0' }));
-  await writeFile(join(binaryDir, 'bin/learning-wiki'), `#!/usr/bin/env node\n${body}\n`, { mode: 0o755 });
+  await writeFile(join(binaryDir, 'bin/nika-skills'), `#!/usr/bin/env node\n${body}\n`, { mode: 0o755 });
   return launcher;
 }
 

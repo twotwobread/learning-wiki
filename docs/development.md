@@ -43,7 +43,7 @@ mise exec -- npm --version
 ## 모듈
 
 ```text
-github.com/twotwobread/learning-wiki
+github.com/twotwobread/nika-skills
 ```
 
 CLI 명령 처리는 Cobra 사용. 의존성 버전·해시는 `go.mod`와 `go.sum`으로 관리. npm scope는 `@suyoung9137` 사용. 자체 코드 MIT 라이선스, 공개 배포 설정. 레지스트리 제공 여부는 `npm view`로 확인.
@@ -51,10 +51,10 @@ CLI 명령 처리는 Cobra 사용. 의존성 버전·해시는 `go.mod`와 `go.s
 ## CLI 실행·빌드
 
 ```bash
-mise exec -- go run ./cmd/learning-wiki --help
-mise exec -- go run ./cmd/learning-wiki --version
-mise exec -- go build -o bin/learning-wiki ./cmd/learning-wiki
-./bin/learning-wiki --help
+mise exec -- go run ./cmd/nika-skills --help
+mise exec -- go run ./cmd/nika-skills --version
+mise exec -- go build -o bin/nika-skills ./cmd/nika-skills
+./bin/nika-skills --help
 ```
 
 - 인자 없음: 도움말 출력
@@ -72,7 +72,7 @@ mise exec -- go build -o bin/learning-wiki ./cmd/learning-wiki
 - macOS와 일반 Linux에서는 로컬 절대 경로 사용. Windows 드라이브 입력은 거부
 - 상대 경로·UNC 경로 미지원. WSL 경로가 실제 Windows 마운트인지는 강제하지 않음
 - 관리 하위 디렉터리의 심볼릭 링크는 거부. 동시 외부 변경에 대한 보안 격리 보장은 아님
-- 기기별 설정: Linux는 `$XDG_CONFIG_HOME/learning-wiki/config.json` (미설정 시 `~/.config/learning-wiki/config.json`), macOS는 `~/Library/Application Support/learning-wiki/config.json`
+- 신규 기기 설정: Linux는 `$XDG_CONFIG_HOME/nika-skills/config.json` (미설정 시 `~/.config/nika-skills/config.json`), macOS는 `~/Library/Application Support/nika-skills/config.json`. 기존 `learning-wiki/config.json`이 있으면 해당 파일을 우선 사용하고 이동하지 않음
 - 같은 Vault 재연결 허용. 다른 Vault로의 설정 덮어쓰기 및 손상된 설정 교체는 거부
 - 학습 노트 템플릿과 공통 수집 스킬은 기본 설치. `--no-skill`로 스킬 설치 생략. `--agents pi,codex` 명시 선택도 지원
 - pi/Codex 공유 경로 `~/.agents/skills/` 사용. 미선택 에이전트에서도 보일 수 있음
@@ -82,14 +82,14 @@ mise exec -- go build -o bin/learning-wiki ./cmd/learning-wiki
 
 ```bash
 # 대화형 초기 설정 (터미널 필요)
-mise exec -- go run ./cmd/learning-wiki init
+mise exec -- go run ./cmd/nika-skills init
 
 # 기존 Windows 폴더 연결: Bash에서는 작은따옴표로 역슬래시 보존
-mise exec -- go run ./cmd/learning-wiki init --vault 'D:\Notes\LearningWiki'
+mise exec -- go run ./cmd/nika-skills init --vault 'D:\Notes\LearningWiki'
 # 없는 폴더 생성 허용
-mise exec -- go run ./cmd/learning-wiki init --vault /mnt/d/Notes/LearningWiki --create
+mise exec -- go run ./cmd/nika-skills init --vault /mnt/d/Notes/LearningWiki --create
 # macOS arm64의 로컬 Vault
-mise exec -- go run ./cmd/learning-wiki init --vault "$HOME/Documents/LearningWiki" --create
+mise exec -- go run ./cmd/nika-skills init --vault "$HOME/Documents/LearningWiki" --create
 ```
 
 검사 실패 시 새로 생성한 빈 Vault 디렉터리는 정리. 기존 데이터는 보존. Vault 준비 이후 설정 저장에 실패하면 준비된 디렉터리는 유지하고 오류 반환; 재실행 가능. 설정 저장은 같은 디렉터리의 hard link 기반 no-replace 방식 사용. 동시 초기 설정 실행은 지원 대상으로 보장하지 않음.
@@ -97,7 +97,7 @@ mise exec -- go run ./cmd/learning-wiki init --vault "$HOME/Documents/LearningWi
 빌드 버전 주입:
 
 ```bash
-mise exec -- go build -ldflags '-X main.version=0.3.0' -o bin/learning-wiki ./cmd/learning-wiki
+mise exec -- go build -ldflags '-X main.version=0.4.0' -o bin/nika-skills ./cmd/nika-skills
 ```
 
 검증:
@@ -111,6 +111,15 @@ mise exec -- npm run test:package
 # C 컴파일러 및 CGO 활성화 필요
 CGO_ENABLED=1 mise exec -- go test -race ./...
 ```
+
+## 소스·업데이트 구조
+
+- `skills/<name>/`와 `templates/`를 Go embed로 직접 포함. 중간 생성·복사 단계 없음
+- `init`과 `wiki init`은 현재 learning-capture 설치·Vault 연결의 같은 진입점
+- `status`는 실행 중인 패키지와 설치본을 비교한 JSON 출력. 온라인 최신 버전 조회가 아님
+- `update`는 스킬별 `.nika-skills.json`의 이전 배포 해시로 로컬 수정 여부를 검사
+- binding·Vault·사용자 템플릿은 갱신하지 않음. 동시 실행 및 강제 종료 복구는 지원하지 않음
+- 신규 npm 패키지/저장소 전환은 [마이그레이션](migration.md), 배포 설정은 [npm](npm.md) 참고
 
 ## 이전 WSL 환경 검증
 

@@ -1,4 +1,4 @@
-module github.com/twotwobread/learning-wiki
+module github.com/twotwobread/nika-skills
 
 go 1.27.2
 

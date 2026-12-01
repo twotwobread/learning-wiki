@@ -3,17 +3,16 @@ package resources
 
 import (
 	"bytes"
-	"embed"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/twotwobread/nika-skills/templates"
 )
 
-//go:embed assets/*
-var assets embed.FS
 var ErrConflict = errors.New("resource conflicts with an existing file or symlink")
 var ErrInvalidAgent = errors.New("supported agents: pi, codex")
 
@@ -37,7 +36,7 @@ func Plan(home, root, configPath string, agents []string) ([]File, error) {
 	}
 	home = filepath.Clean(home)
 	root = filepath.Clean(root)
-	template, err := assets.ReadFile("assets/learning-note.md")
+	template, err := templates.Files.ReadFile("learning-note.md")
 	if err != nil {
 		return nil, err
 	}
@@ -46,12 +45,17 @@ func Plan(home, root, configPath string, agents []string) ([]File, error) {
 		return files, nil
 	}
 	skill := filepath.Join(home, ".agents", "skills", "learning-capture")
-	for _, entry := range []struct{ src, dest string }{{"SKILL.md", "SKILL.md"}, {"capture.mjs", "scripts/capture.mjs"}} {
-		data, err := assets.ReadFile("assets/" + entry.src)
+	groups, err := bundled(home)
+	if err != nil {
+		return nil, err
+	}
+	for _, group := range groups {
+		managed, err := manifestFile(home, group)
 		if err != nil {
 			return nil, err
 		}
-		files = append(files, File{Root: home, Path: filepath.Join(skill, entry.dest), Content: data})
+		files = append(files, group...)
+		files = append(files, managed)
 	}
 	data, err := json.MarshalIndent(struct {
 		ConfigPath string `json:"config_path"`

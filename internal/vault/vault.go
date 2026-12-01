@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/twotwobread/learning-wiki/internal/hostpath"
+	"github.com/twotwobread/nika-skills/internal/hostpath"
 )
 
 var (
@@ -45,12 +45,12 @@ func CheckAccess(root string) (err error) {
 	if _, err = os.ReadDir(root); err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(root, ".learning-wiki-check-*")
+	f, err := os.CreateTemp(root, ".nika-skills-check-*")
 	if err != nil {
 		return err
 	}
 	defer func() { err = errors.Join(err, os.Remove(f.Name())) }()
-	_, writeErr := f.WriteString("learning-wiki access check")
+	_, writeErr := f.WriteString("nika-skills access check")
 	if err = errors.Join(writeErr, f.Close()); err != nil {
 		return err
 	}
@@ -58,7 +58,7 @@ func CheckAccess(root string) (err error) {
 	if err != nil {
 		return err
 	}
-	if string(data) != "learning-wiki access check" {
+	if string(data) != "nika-skills access check" {
 		return errors.New("local file readback mismatch")
 	}
 	return nil

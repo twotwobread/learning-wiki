@@ -12,7 +12,7 @@ export function validateRelease(tag, main, targets, platforms) {
   const match = typeof tag === 'string' && /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(tag);
   requireMetadata(match && match[0] === tag, 'Expected a stable release tag vX.Y.Z');
   const version = tag.slice(1);
-  requireMetadata(main?.name === '@suyoung9137/learning-wiki' && main.version === version, 'Main package differs from release');
+  requireMetadata(main?.name === '@suyoung9137/nika-skills' && main.version === version, 'Main package differs from release');
   const entries = Object.entries(targets ?? {});
   requireMetadata(entries.length > 0, 'No platform targets configured');
   const keys = entries.map(([key]) => key);
@@ -20,7 +20,7 @@ export function validateRelease(tag, main, targets, platforms) {
   const names = [];
   for (const [key, target] of entries) {
     requireMetadata(target && /^[a-z0-9]+-[a-z0-9]+$/.test(key) && key === `${target.platform}-${target.arch}`, `Invalid target key: ${key}`);
-    requireMetadata(target.package === `${main.name}-${key}` && typeof target.goos === 'string' && /^[a-z0-9]+$/.test(target.goos) && typeof target.goarch === 'string' && /^[a-z0-9]+$/.test(target.goarch) && target.executable === (target.platform === 'win32' ? 'learning-wiki.exe' : 'learning-wiki'), `Invalid target metadata: ${key}`);
+    requireMetadata(target.package === `${main.name}-${key}` && typeof target.goos === 'string' && /^[a-z0-9]+$/.test(target.goos) && typeof target.goarch === 'string' && /^[a-z0-9]+$/.test(target.goarch) && target.executable === (target.platform === 'win32' ? 'nika-skills.exe' : 'nika-skills'), `Invalid target metadata: ${key}`);
     const pkg = platforms[key];
     requireMetadata(pkg?.name === target.package && pkg.version === version && Array.isArray(pkg.os) && pkg.os.length === 1 && pkg.os[0] === target.platform && Array.isArray(pkg.cpu) && pkg.cpu.length === 1 && pkg.cpu[0] === target.arch, `Platform package differs from target: ${key}`);
     names.push(target.package);
@@ -38,8 +38,8 @@ export async function verifyArtifacts(dir, version) {
   try {
     requireArtifact(typeof version === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(version)?.[0] === version, 'Invalid artifact release version');
     const root = dirname(dirname(fileURLToPath(import.meta.url)));
-    const targets = JSON.parse(await readFile(join(root, 'npm/learning-wiki/bin/targets.json'), 'utf8'));
-    const main = JSON.parse(await readFile(join(root, 'npm/learning-wiki/package.json'), 'utf8'));
+    const targets = JSON.parse(await readFile(join(root, 'npm/nika-skills/bin/targets.json'), 'utf8'));
+    const main = JSON.parse(await readFile(join(root, 'npm/nika-skills/package.json'), 'utf8'));
     const names = [...Object.values(targets).map(target => target.package), main.name];
     const artifacts = JSON.parse(await readFile(join(dir, 'artifacts.json'), 'utf8'));
     requireArtifact(Array.isArray(artifacts) && artifacts.length === names.length, 'Artifact package set differs from targets');
@@ -127,11 +127,11 @@ async function publishRelease(dir, version) {
 async function preflight(tag) {
   const root = dirname(dirname(fileURLToPath(import.meta.url)));
   const readJSON = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
-  const main = await readJSON('npm/learning-wiki/package.json');
-  const targets = await readJSON('npm/learning-wiki/bin/targets.json');
+  const main = await readJSON('npm/nika-skills/package.json');
+  const targets = await readJSON('npm/nika-skills/bin/targets.json');
   // Validate catalog keys before using them as directory names.
   for (const key of Object.keys(targets)) requireMetadata(/^[a-z0-9]+-[a-z0-9]+$/.test(key), `Invalid target key: ${key}`);
-  const platforms = Object.fromEntries(await Promise.all(Object.keys(targets).map(async key => [key, await readJSON(`npm/learning-wiki-${key}/package.json`)])));
+  const platforms = Object.fromEntries(await Promise.all(Object.keys(targets).map(async key => [key, await readJSON(`npm/nika-skills-${key}/package.json`)])));
   const version = validateRelease(tag, main, targets, platforms);
   const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   git(['diff', '--quiet']);

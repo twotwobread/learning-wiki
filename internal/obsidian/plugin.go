@@ -14,7 +14,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/twotwobread/learning-wiki/internal/resources"
+	"github.com/twotwobread/nika-skills/internal/resources"
 )
 
 const PluginID = "karpathywiki"

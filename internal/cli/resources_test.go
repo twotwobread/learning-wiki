@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/twotwobread/learning-wiki/internal/config"
+	"github.com/twotwobread/nika-skills/internal/config"
 )
 
 func TestInitDefaultInstallsSharedSkill(t *testing.T) {

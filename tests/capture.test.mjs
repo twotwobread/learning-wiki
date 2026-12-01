@@ -14,7 +14,7 @@ async function fixture(t) {
   await mkdir(join(vault, 'templates'));
   await mkdir(join(skill, 'scripts'), { recursive: true });
   const script = join(skill, 'scripts/capture.mjs');
-  await copyFile(new URL('../internal/resources/assets/capture.mjs', import.meta.url), script);
+  await copyFile(new URL('../skills/learning-capture/scripts/capture.mjs', import.meta.url), script);
   const config = join(root, 'config.json');
   await writeFile(config, JSON.stringify({ version: 1, vault_path: vault }));
   await writeFile(join(skill, 'binding.json'), JSON.stringify({ config_path: config }));

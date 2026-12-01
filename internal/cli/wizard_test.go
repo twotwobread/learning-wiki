@@ -9,8 +9,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/twotwobread/learning-wiki/internal/config"
-	"github.com/twotwobread/learning-wiki/internal/hostpath"
+	"github.com/twotwobread/nika-skills/internal/config"
+	"github.com/twotwobread/nika-skills/internal/hostpath"
 )
 
 type scriptedPrompt struct {

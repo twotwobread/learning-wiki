@@ -5,21 +5,21 @@
 대화형:
 
 ```bash
-mise exec -- go run ./cmd/learning-wiki init
+mise exec -- go run ./cmd/nika-skills init
 ```
 
-`0.3.0`에서는 마법사의 pi·Codex가 기본 선택됩니다 (Space로 선택 해제, Enter로 진행). 모두 해제하면 템플릿만 설치합니다.
+`0.4.0`에서는 마법사의 pi·Codex가 기본 선택됩니다 (Space로 선택 해제, Enter로 진행). 모두 해제하면 템플릿만 설치합니다.
 
 비대화형:
 
 ```bash
-mise exec -- go run ./cmd/learning-wiki init \
+mise exec -- go run ./cmd/nika-skills init \
   --vault 'C:\Users\user\OneDrive\바탕 화면\workspace\LearningWiki'
 ```
 
 위 Windows 드라이브 경로 예시는 WSL에서 사용합니다. macOS에서는 `--vault "$HOME/Documents/LearningWiki"`처럼 로컬 절대 경로를 지정합니다.
 
-`0.3.0`에서는 `init --vault`만으로 `~/.agents/skills/learning-capture`에 공통 스킬을 설치합니다. `--no-skill`은 스킬 설치를 건너뛰고, `--agents pi,codex`도 계속 지원합니다.
+`0.4.0`에서는 `init --vault`만으로 `~/.agents/skills/learning-capture`에 공통 스킬을 설치합니다. `--no-skill`은 스킬 설치를 건너뛰고, `--agents pi,codex`도 계속 지원합니다.
 
 기존 Vault 연결에도 재실행 가능. 없는 Vault 생성은 `--create` 추가.
 
@@ -30,16 +30,18 @@ mise exec -- go run ./cmd/learning-wiki init \
 ~/.agents/skills/learning-capture/
 ├── SKILL.md
 ├── binding.json
+├── .nika-skills.json
 └── scripts/capture.mjs
 ```
 
-- 스킬·템플릿·보조 스크립트는 Go embed로 배포
+- 원본은 `skills/learning-capture/`와 `templates/`. Go embed로 직접 배포
+- `.nika-skills.json`은 배포 파일 해시 기록. 기기별 binding과 사용자 템플릿은 추적 대상에서 제외
 - pi와 Codex 모두 `~/.agents/skills/` 탐색. 하나만 선택해도 다른 에이전트에서 보일 수 있음
 - 에이전트 선택은 설치 요청·안내용이며 접근 격리나 에이전트별 기능 차이가 아님
 - 둘을 선택해도 공통 스킬 한 벌만 설치
 - `binding.json`은 초기 설정 시 사용한 로컬 config 파일의 절대 경로 저장. Vault 경로 자체는 config에서 조회
 - 다른 PC에서는 init 재실행 필요. 공유 드라이브에 스킬의 기기별 binding을 복사하지 않기
-- 기존 내용과 동일하면 유지. 다르면 충돌 오류로 중단, 자동 덮어쓰기·업데이트 없음
+- init은 기존 내용과 동일하면 유지하고 다르면 충돌로 중단. 변경된 배포본은 `nika-skills update`로 갱신하며 로컬 수정은 보존. [마이그레이션](migration.md) 참고
 - 사용자 수정 템플릿도 재설치 시 충돌로 보존. 변경본 백업·비교 후 사용자가 정리
 - 관리 대상 내부의 `.agents` 등 설치 경로 심볼릭 링크는 미지원. 관리 대상 바깥의 시스템 경로 별칭은 허용
 - I/O 실패 시 이번 호출에서 생성한 리소스 파일 정리. 이미 준비한 Vault·설정 및 빈 설치 디렉터리는 남을 수 있음

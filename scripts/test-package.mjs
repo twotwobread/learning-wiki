@@ -7,23 +7,23 @@ import assert from 'node:assert/strict';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const artifacts = JSON.parse(await readFile(join(root, 'dist/artifacts.json'), 'utf8'));
-const targets = JSON.parse(await readFile(join(root, 'npm/learning-wiki/bin/targets.json'), 'utf8'));
+const targets = JSON.parse(await readFile(join(root, 'npm/nika-skills/bin/targets.json'), 'utf8'));
 const target = targets[`${process.platform}-${process.arch}`];
 assert.ok(target, `No native package test target for ${process.platform}/${process.arch}`);
-assert.deepEqual(artifacts.map(a => a.name).sort(), ['@suyoung9137/learning-wiki', ...Object.values(targets).map(t => t.package)].sort());
-const temp = await mkdtemp(join(tmpdir(), 'learning-wiki-package-'));
+assert.deepEqual(artifacts.map(a => a.name).sort(), ['@suyoung9137/nika-skills', ...Object.values(targets).map(t => t.package)].sort());
+const temp = await mkdtemp(join(tmpdir(), 'nika-skills-package-'));
 try {
   const project = join(temp, 'unrelated-project');
   const home = join(temp, 'home');
   await mkdir(project); await mkdir(home);
   await writeFile(join(project, 'package.json'), JSON.stringify({ private: true }));
   const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, 'config'), npm_config_cache: join(temp, 'npm-cache') };
-  const packed = artifacts.filter(a => a.name === '@suyoung9137/learning-wiki' || a.name === target.package).map(a => join(root, 'dist', a.file));
+  const packed = artifacts.filter(a => a.name === '@suyoung9137/nika-skills' || a.name === target.package).map(a => join(root, 'dist', a.file));
   execFileSync('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', ...packed], { cwd: project, env, stdio: 'inherit' });
-  const version = artifacts.find(a => a.name === '@suyoung9137/learning-wiki').version;
-  const output = execFileSync('npx', ['--offline', '--no-install', 'learning-wiki', '--version'], { cwd: project, env, encoding: 'utf8' });
+  const version = artifacts.find(a => a.name === '@suyoung9137/nika-skills').version;
+  const output = execFileSync('npx', ['--offline', '--no-install', 'nika-skills', '--version'], { cwd: project, env, encoding: 'utf8' });
   assert.ok(output.includes(version), `Expected version ${version}`);
-  const launcher = join(project, 'node_modules/.bin/learning-wiki');
+  const launcher = join(project, 'node_modules/.bin/nika-skills');
   for (const [args, code] of [[['--help'], 0], [['--invalid'], 2], [['init'], 2]]) {
     const result = spawnSync(launcher, args, { cwd: project, env, encoding: 'utf8', timeout: 10000 });
     assert.equal(result.status, code, result.stderr);
@@ -31,13 +31,13 @@ try {
   const vault = join(temp, '한글 Vault');
   const args = ['init', '--vault', vault, '--create'];
   for (let i = 0; i < 2; i++) {
-    execFileSync('npx', ['--offline', '--no-install', 'learning-wiki', ...args], { cwd: project, env, stdio: 'inherit' });
+    execFileSync('npx', ['--offline', '--no-install', 'nika-skills', ...args], { cwd: project, env, stdio: 'inherit' });
   }
   const configDir = process.platform === 'darwin' ? join(home, 'Library/Application Support') : join(home, 'config');
-  assert.equal(JSON.parse(await readFile(join(configDir, 'learning-wiki/config.json'), 'utf8')).vault_path, vault);
+  assert.equal(JSON.parse(await readFile(join(configDir, 'nika-skills/config.json'), 'utf8')).vault_path, vault);
   assert.ok((await stat(join(vault, 'templates/learning-note.md'))).isFile());
   const skill = join(home, '.agents/skills/learning-capture');
-  for (const file of ['SKILL.md', 'binding.json', 'scripts/capture.mjs']) {
+  for (const file of ['SKILL.md', 'binding.json', 'scripts/capture.mjs', '.nika-skills.json']) {
     assert.ok((await stat(join(skill, file))).isFile());
   }
   const capture = join(skill, 'scripts/capture.mjs');
@@ -47,7 +47,41 @@ try {
   const notePath = JSON.parse(captured.stdout).path;
   assert.equal(await realpath(dirname(notePath)), await realpath(join(vault, 'sessions')));
   assert.equal(await readFile(notePath, 'utf8'), note);
-  console.log('Packed local install + npx + repeated init + installed capture: OK');
+  for (const file of ['SKILL.md', 'scripts/capture.mjs']) {
+    assert.equal(await readFile(join(skill, file), 'utf8'), await readFile(join(root, 'skills/learning-capture', file), 'utf8'));
+  }
+  const run = args => spawnSync(launcher, args, { cwd: project, env, encoding: 'utf8', timeout: 10000 });
+  assert.equal(run(['update']).status, 0);
+  assert.equal(JSON.parse(run(['status']).stdout)[0].state, 'current');
+  const bindingBefore = await readFile(join(skill, 'binding.json'), 'utf8');
+  const originalSkill = await readFile(join(skill, 'SKILL.md'), 'utf8');
+  await writeFile(join(skill, 'SKILL.md'), 'local customization');
+  assert.equal(JSON.parse(run(['status']).stdout)[0].state, 'modified');
+  assert.equal(run(['update']).status, 1);
+  assert.equal(await readFile(join(skill, 'SKILL.md'), 'utf8'), 'local customization');
+  assert.equal(await readFile(join(skill, 'binding.json'), 'utf8'), bindingBefore);
+  await writeFile(join(skill, 'SKILL.md'), originalSkill);
+  const alias = join(project, 'node_modules/.bin/learning-wiki');
+  assert.equal(spawnSync(alias, ['--version'], { cwd: project, env }).status, 0);
+
+  // Simulate an existing learning-wiki install: reuse the original config and
+  // binding in place, adopt identical untracked skill files, then run wiki init.
+  await rm(join(skill, '.nika-skills.json'));
+  const legacyConfig = join(configDir, 'learning-wiki/config.json');
+  await mkdir(dirname(legacyConfig), { recursive: true });
+  await writeFile(legacyConfig, await readFile(join(configDir, 'nika-skills/config.json')));
+  await rm(join(configDir, 'nika-skills/config.json'));
+  await writeFile(join(skill, 'binding.json'), JSON.stringify({ config_path: legacyConfig }));
+  const legacyBinding = await readFile(join(skill, 'binding.json'), 'utf8');
+  assert.equal(run(['update']).status, 0);
+  assert.equal(await readFile(join(skill, 'binding.json'), 'utf8'), legacyBinding);
+  // init's generated binding is formatted; match the historical install format.
+  await writeFile(join(skill, 'binding.json'), JSON.stringify({ config_path: legacyConfig }, null, 2) + '\n');
+  const migrated = run(['wiki', 'init', '--vault', vault]);
+  assert.equal(migrated.status, 0, migrated.stderr);
+  assert.equal(JSON.parse(await readFile(join(skill, 'binding.json'), 'utf8')).config_path, legacyConfig);
+  assert.equal(await stat(join(configDir, 'nika-skills/config.json')).then(() => true, e => { if (e.code === 'ENOENT') return false; throw e; }), false);
+  console.log('Packed install + capture + safe update + legacy config/CLI compatibility: OK');
 } finally {
   await rm(temp, { recursive: true, force: true });
 }

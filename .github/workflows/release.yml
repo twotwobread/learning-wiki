@@ -1,4 +1,4 @@
-name: npm release
+name: Nika Skills npm release
 
 on:
   push:
@@ -31,6 +31,7 @@ jobs:
           node scripts/release.mjs preflight "$RELEASE_TAG"
       - name: Go tests and checks
         run: |
+          test -z "$(gofmt -l cmd internal skills templates)"
           go test ./...
           CGO_ENABLED=1 go test -race ./...
           go vet ./...

@@ -5,11 +5,11 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
-	"github.com/twotwobread/learning-wiki/internal/config"
-	"github.com/twotwobread/learning-wiki/internal/hostpath"
-	"github.com/twotwobread/learning-wiki/internal/obsidian"
-	"github.com/twotwobread/learning-wiki/internal/resources"
-	"github.com/twotwobread/learning-wiki/internal/vault"
+	"github.com/twotwobread/nika-skills/internal/config"
+	"github.com/twotwobread/nika-skills/internal/hostpath"
+	"github.com/twotwobread/nika-skills/internal/obsidian"
+	"github.com/twotwobread/nika-skills/internal/resources"
+	"github.com/twotwobread/nika-skills/internal/vault"
 )
 
 func newInitCommandWithFetcher(fetch obsidian.Fetcher) *cobra.Command {
