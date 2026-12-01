@@ -27,7 +27,7 @@ function main() {
     handlers.set(signal, handler);
     process.on(signal, handler);
   }
-  child.on('error', err => { console.error(`Unable to start learning-wiki: ${err.message}`); process.exitCode = 1; });
+  child.on('error', err => { console.error(`Unable to start nika-skills: ${err.message}`); process.exitCode = 1; });
   child.on('close', (code, signal) => {
     for (const [name, handler] of handlers) process.removeListener(name, handler);
     process.exitCode = code ?? (signal ? 128 + (constants.signals[signal] ?? 1) : 1);

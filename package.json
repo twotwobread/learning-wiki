@@ -1,5 +1,5 @@
 {
-  "name": "learning-wiki-development",
+  "name": "nika-skills-development",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.mjs",

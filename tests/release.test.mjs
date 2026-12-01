@@ -12,11 +12,11 @@ import { validateRelease } from '../scripts/release.mjs';
 function fixture() {
   const targets = {};
   const platforms = {};
-  const main = { name: '@suyoung9137/learning-wiki', version: '1.2.3', optionalDependencies: {} };
+  const main = { name: '@suyoung9137/nika-skills', version: '1.2.3', optionalDependencies: {} };
   for (const [platform, arch, goarch] of [['linux', 'x64', 'amd64'], ['darwin', 'arm64', 'arm64'], ['win32', 'arm64', 'arm64']]) {
     const key = `${platform}-${arch}`;
     const name = `${main.name}-${key}`;
-    targets[key] = { platform, arch, goos: platform === 'win32' ? 'windows' : platform, goarch, package: name, executable: platform === 'win32' ? 'learning-wiki.exe' : 'learning-wiki' };
+    targets[key] = { platform, arch, goos: platform === 'win32' ? 'windows' : platform, goarch, package: name, executable: platform === 'win32' ? 'nika-skills.exe' : 'nika-skills' };
     platforms[key] = { name, version: main.version, os: [platform], cpu: [arch] };
     main.optionalDependencies[name] = main.version;
   }
@@ -71,12 +71,12 @@ test('CLI preflight verifies isolated clean checkout and main ancestry without c
   const { main, targets, platforms } = fixture();
   await mkdir(join(root, 'scripts'));
   await copyFile(new URL('../scripts/release.mjs', import.meta.url), join(root, 'scripts/release.mjs'));
-  await mkdir(join(root, 'npm/learning-wiki/bin'), { recursive: true });
-  await writeFile(join(root, 'npm/learning-wiki/package.json'), JSON.stringify(main));
-  await writeFile(join(root, 'npm/learning-wiki/bin/targets.json'), JSON.stringify(targets));
+  await mkdir(join(root, 'npm/nika-skills/bin'), { recursive: true });
+  await writeFile(join(root, 'npm/nika-skills/package.json'), JSON.stringify(main));
+  await writeFile(join(root, 'npm/nika-skills/bin/targets.json'), JSON.stringify(targets));
   for (const [key, pkg] of Object.entries(platforms)) {
-    await mkdir(join(root, `npm/learning-wiki-${key}`));
-    await writeFile(join(root, `npm/learning-wiki-${key}/package.json`), JSON.stringify(pkg));
+    await mkdir(join(root, `npm/nika-skills-${key}`));
+    await writeFile(join(root, `npm/nika-skills-${key}/package.json`), JSON.stringify(pkg));
   }
   git('init', '-b', 'main');
   git('add', '.');
@@ -89,7 +89,7 @@ test('CLI preflight verifies isolated clean checkout and main ancestry without c
   await writeFile(join(root, 'untracked'), 'preserve');
   assert.notEqual(run('preflight', 'v1.2.3').status, 0);
   await rm(join(root, 'untracked'));
-  await writeFile(join(root, 'npm/learning-wiki/package.json'), JSON.stringify({ ...main, description: 'changed' }));
+  await writeFile(join(root, 'npm/nika-skills/package.json'), JSON.stringify({ ...main, description: 'changed' }));
   assert.notEqual(run('preflight', 'v1.2.3').status, 0);
   git('add', '.');
   assert.notEqual(run('preflight', 'v1.2.3').status, 0);
@@ -104,8 +104,8 @@ test('CLI preflight verifies isolated clean checkout and main ancestry without c
 async function artifactFixture(t) {
   const dir = await mkdtemp(join(tmpdir(), 'release artifacts ; '));
   t.after(() => rm(dir, { recursive: true, force: true }));
-  const targets = JSON.parse(await readFile(new URL('../npm/learning-wiki/bin/targets.json', import.meta.url)));
-  const names = [...Object.values(targets).map(target => target.package), '@suyoung9137/learning-wiki'];
+  const targets = JSON.parse(await readFile(new URL('../npm/nika-skills/bin/targets.json', import.meta.url)));
+  const names = [...Object.values(targets).map(target => target.package), '@suyoung9137/nika-skills'];
   const artifacts = [];
   async function pack(index, metadata) {
     const staging = join(dir, 'staging');

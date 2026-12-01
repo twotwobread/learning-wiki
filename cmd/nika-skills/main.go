@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/twotwobread/learning-wiki/internal/cli"
+	"github.com/twotwobread/nika-skills/internal/cli"
 )
 
 // version can be set at build time with -ldflags "-X main.version=...".

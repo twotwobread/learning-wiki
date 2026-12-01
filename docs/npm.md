@@ -2,22 +2,24 @@
 
 ## 상태
 
-- 메인 패키지 `@suyoung9137/learning-wiki`와 대상별 바이너리 패키지 `@suyoung9137/learning-wiki-linux-x64`, `@suyoung9137/learning-wiki-darwin-arm64` 사용
+- 메인 패키지 `@suyoung9137/nika-skills`와 대상별 바이너리 패키지 `@suyoung9137/nika-skills-linux-x64`, `@suyoung9137/nika-skills-darwin-arm64` 사용
 - npm 계정: `suyoung9137`
 - 자체 코드: MIT 라이선스. 번들 의존성은 해당 라이선스와 고지 적용
 - 세 공개 패키지는 같은 버전으로 발행. 개발용 루트 package.json만 `private: true` 유지
-- 레지스트리 제공 버전 확인: `npm view @suyoung9137/learning-wiki version`
-- 이전 버전의 변경 사항과 설치 방법: [GitHub Releases](https://github.com/twotwobread/learning-wiki/releases)
+- 레지스트리 제공 버전 확인: `npm view @suyoung9137/nika-skills version`
+- 이전 버전의 변경 사항과 설치 방법: [GitHub Releases](https://github.com/twotwobread/nika-skills/releases)
 
 ## 레지스트리 설치
 
 Node.js 22 이상 필요. Go·mise·저장소 clone은 최종 사용자에게 불필요.
 
-`0.3.0` 발행 후 WSL Linux x64와 macOS arm64에서 같은 메인 명령을 사용합니다:
+`0.4.0` 발행 후 WSL Linux x64와 macOS arm64에서 같은 메인 명령을 사용합니다:
 
 ```bash
-npx @suyoung9137/learning-wiki@0.3.0 init
+npx @suyoung9137/nika-skills@0.4.0 init
 ```
+
+`wiki init`은 `init`과 같은 Vault 연결 진입점입니다. `status`는 설치 상태를 JSON으로 출력하고 `update`는 실행 중인 패키지의 스킬로 갱신합니다. 최신 배포본을 적용하려면 `npx @suyoung9137/nika-skills@latest update`를 사용합니다. 로컬 수정·기기별 설정·사용자 템플릿은 보존합니다. [마이그레이션](https://github.com/twotwobread/nika-skills/blob/main/docs/migration.md) 참고.
 
 `init --vault`는 공통 스킬을 기본 설치하고 `--no-skill`로 생략합니다. 대화형 마법사에서는 pi·Codex를 기본 선택하며 모두 해제하면 스킬 설치를 생략합니다. Codex는 `~/.agents/skills/learning-capture`에서 스킬을 탐색하며 발견되지 않으면 재시작 후 확인합니다.
 
@@ -63,10 +65,10 @@ mise exec -- npm run test:package
 ```bash
 target="$(node -p 'process.platform + "-" + process.arch')"
 npm install --offline --ignore-scripts --no-audit --no-fund \
-  "/absolute/path/to/dist/suyoung9137-learning-wiki-${target}-0.3.0.tgz" \
-  /absolute/path/to/dist/suyoung9137-learning-wiki-0.3.0.tgz
-npx --offline --no-install learning-wiki --version
-npx --offline --no-install learning-wiki init
+  "/absolute/path/to/dist/suyoung9137-nika-skills-${target}-0.4.0.tgz" \
+  /absolute/path/to/dist/suyoung9137-nika-skills-0.4.0.tgz
+npx --offline --no-install nika-skills --version
+npx --offline --no-install nika-skills init
 ```
 
 `target`은 WSL Linux x64에서 `linux-x64`, Mac ARM64에서 `darwin-arm64`입니다. 오프라인 로컬 검증에는 메인과 현재 OS용 tarball 두 개만 지정합니다. 레지스트리 배포 후 일반 설치에서는 npm이 동일 버전의 대상 패키지를 선택합니다.
@@ -81,19 +83,19 @@ npx --offline --no-install learning-wiki init
 
 ## 태그 기반 배포
 
-`0.3.0`부터 세 패키지의 버전을 함께 올려 `main`에 반영하고, 해당 커밋에 `vX.Y.Z` 태그를 push합니다. `.github/workflows/release.yml`은 정확한 안정 버전 태그·패키지 메타데이터·깨끗한 checkout·`origin/main` 조상을 확인합니다. Linux에서 한 번 빌드한 세 tarball과 `artifacts.json`을 하나의 artifact로 업로드하고, Linux x64와 macOS arm64에서 같은 artifact를 검증합니다. 두 smoke 작업이 성공하면 `npm-release` Environment 승인 후 같은 파일을 OIDC로 발행합니다.
+`0.4.0`부터 세 패키지의 버전을 함께 올려 `main`에 반영하고, 해당 커밋에 `vX.Y.Z` 태그를 push합니다. `.github/workflows/release.yml`은 정확한 안정 버전 태그·패키지 메타데이터·깨끗한 checkout·`origin/main` 조상을 확인합니다. Linux에서 한 번 빌드한 세 tarball과 `artifacts.json`을 하나의 artifact로 업로드하고, Linux x64와 macOS arm64에서 같은 artifact를 검증합니다. 두 smoke 작업이 성공하면 `npm-release` Environment 승인 후 같은 파일을 OIDC로 발행합니다.
 
 ### 운영 설정 (첫 자동 배포 직전)
 
-워크플로 파일만으로 승인 대기가 보장되지는 않습니다. 현재 `npm-release` Environment는 생성되지 않았습니다. 아래 GitHub/npm 설정은 운영자가 별도로 완료해야 하며, 이 문서나 워크플로 추가로 자동 설정되지 않습니다.
+워크플로 파일만으로 승인 대기가 보장되지는 않습니다. GitHub Environment와 npm Trusted Publisher의 현재 상태는 별도로 확인해야 합니다. 저장소 rename 및 새 npm 패키지 전환 시 아래 설정을 다시 확인해야 하며, 코드 변경으로 자동 설정되지 않습니다. 신규 npm 패키지 최초 발행·등록 절차는 [마이그레이션](https://github.com/twotwobread/nika-skills/blob/main/docs/migration.md)을 참고합니다.
 
-1. GitHub 저장소 `twotwobread/learning-wiki`의 Settings → Environments에서 `npm-release`를 생성합니다. Required reviewers에 배포 승인 담당자 `twotwobread`를 지정합니다. 단독 관리자가 자신의 태그 배포를 승인할 수 있도록 **Prevent self-review는 끕니다**. 별도 승인 담당자를 지정한 경우에는 Prevent self-review를 켤 수 있습니다. 관리자의 보호 규칙 우회는 허용하지 않습니다.
+1. GitHub 저장소 `twotwobread/nika-skills`의 Settings → Environments에서 `npm-release`를 생성합니다. Required reviewers에 배포 승인 담당자 `twotwobread`를 지정합니다. 단독 관리자가 자신의 태그 배포를 승인할 수 있도록 **Prevent self-review는 끕니다**. 별도 승인 담당자를 지정한 경우에는 Prevent self-review를 켤 수 있습니다. 관리자의 보호 규칙 우회는 허용하지 않습니다.
 2. Deployment branches and tags를 **Selected branches and tags**로 설정하고 **Tag** 유형의 `v*` 규칙만 추가합니다. Branch `main` 규칙만으로는 태그 배포를 허용할 수 없습니다. 태그 커밋이 `main`에 포함되는지는 워크플로의 조상 검사가 보장합니다. GitHub 요금제·저장소 가시성에서 Required reviewers 기능을 사용할 수 있는지도 확인합니다.
-3. npm에서 아래 세 패키지 각각의 Settings → Trusted Publisher에 GitHub Actions를 등록합니다. Organization or user는 `twotwobread`, Repository는 `learning-wiki`, Workflow filename은 **`release.yml`**, Environment는 **`npm-release`**로 정확히 입력합니다. 직접 `npm publish` 가능한 권한으로 설정합니다.
+3. npm에서 아래 세 패키지 각각의 Settings → Trusted Publisher에 GitHub Actions를 등록합니다. Organization or user는 `twotwobread`, Repository는 실제 rename이 끝난 뒤 `nika-skills`, Workflow filename은 **`release.yml`**, Environment는 **`npm-release`**로 정확히 입력합니다. 직접 `npm publish` 가능한 권한으로 설정합니다.
 
-   - `@suyoung9137/learning-wiki-linux-x64`
-   - `@suyoung9137/learning-wiki-darwin-arm64`
-   - `@suyoung9137/learning-wiki`
+   - `@suyoung9137/nika-skills-linux-x64`
+   - `@suyoung9137/nika-skills-darwin-arm64`
+   - `@suyoung9137/nika-skills`
 
 새 npm Trusted Publisher는 생성 후 **2일 이내 첫 발행**을 성공해야 합니다. 첫 자동 배포 직전에 세 설정을 생성하고, 기한이 지나면 npm 설정을 확인해 다시 등록합니다. npm 토큰을 GitHub Secrets나 저장소에 추가하지 않습니다. publish 작업은 `contents: read`, `id-token: write`만 사용하며 Node `22.23.3`과 npm CLI `11.21.0`을 설치합니다. 공개 저장소·GitHub 호스팅 runner 등 npm 조건을 충족하면 provenance가 첨부됩니다.
 

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/twotwobread/learning-wiki/internal/resources"
+	"github.com/twotwobread/nika-skills/internal/resources"
 )
 
 func fixtureRelease() (Release, map[string][]byte) {

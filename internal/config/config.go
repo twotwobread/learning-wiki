@@ -25,7 +25,15 @@ func Path() (string, error) {
 	if !filepath.IsAbs(root) {
 		return "", errors.New("user config directory must be absolute")
 	}
-	return filepath.Join(root, "learning-wiki", "config.json"), nil
+	// Reuse the legacy binding in place, including unknown/corrupt files: never
+	// silently switch vaults or invalidate an installed skill binding.json.
+	legacy := filepath.Join(root, "learning-wiki", "config.json")
+	if _, err := os.Lstat(legacy); err == nil {
+		return legacy, nil
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return "", err
+	}
+	return filepath.Join(root, "nika-skills", "config.json"), nil
 }
 
 // Check preserves unknown or corrupt existing configuration rather than overwriting it.

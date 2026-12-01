@@ -1,4 +1,4 @@
-name: CI
+name: Nika Skills CI
 
 on:
   push:
@@ -27,6 +27,7 @@ jobs:
         uses: jdx/mise-action@v3
       - name: Go tests and checks
         run: |
+          test -z "$(gofmt -l cmd internal skills templates)"
           go test ./...
           CGO_ENABLED=1 go test -race ./...
           go vet ./...
@@ -42,7 +43,8 @@ jobs:
       - name: Upload local package artifacts (no publishing)
         uses: actions/upload-artifact@v4
         with:
-          name: learning-wiki-${{ matrix.target }}
+          name: nika-skills-${{ matrix.target }}
+          if-no-files-found: error
           path: |
             dist/*.tgz
             dist/artifacts.json

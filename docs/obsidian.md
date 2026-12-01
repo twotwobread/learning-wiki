@@ -13,7 +13,7 @@ Windows 또는 macOS에서 Obsidian을 먼저 설치. 기본 설정 폴더 `.obs
 마법사:
 
 ```bash
-mise exec -- go run ./cmd/learning-wiki init
+mise exec -- go run ./cmd/nika-skills init
 ```
 
 플러그인 설치 질문에서 출처·버전·라이선스·권한 안내 확인 후 선택. 기본값은 건너뛰기. 에이전트 선택과는 별개.
@@ -21,7 +21,7 @@ mise exec -- go run ./cmd/learning-wiki init
 명시적 설치 동의:
 
 ```bash
-mise exec -- go run ./cmd/learning-wiki init \
+mise exec -- go run ./cmd/nika-skills init \
   --vault 'D:\Notes\LearningWiki' \
   --agents pi,codex \
   --plugin

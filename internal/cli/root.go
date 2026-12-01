@@ -7,7 +7,7 @@ import (
 	"io"
 
 	"github.com/spf13/cobra"
-	"github.com/twotwobread/learning-wiki/internal/hostpath"
+	"github.com/twotwobread/nika-skills/internal/hostpath"
 )
 
 // ErrInvalidArguments identifies invalid command-line input independently of wording.
@@ -23,9 +23,9 @@ func newRootCommandWithResolver(version string, resolver hostpath.Resolver) *cob
 		version = "dev"
 	}
 	cmd := &cobra.Command{
-		Use:           "learning-wiki",
-		Short:         "Collect learning from pi and Codex into a local Obsidian vault",
-		Long:          "Learning Wiki connects pi and Codex workflows to a local Obsidian vault. Use init to connect a local vault.",
+		Use:           "nika-skills",
+		Short:         "Install and update Nika\u0027s shared agent skills",
+		Long:          "Nika Skills distributes shared skills for pi and Codex. Use init (or wiki init) to install learning-capture and connect a local vault; status and update manage installed skill files.",
 		Version:       version,
 		SilenceErrors: true,
 		SilenceUsage:  true,
@@ -40,7 +40,10 @@ func newRootCommandWithResolver(version string, resolver hostpath.Resolver) *cob
 	cmd.SetFlagErrorFunc(func(cmd *cobra.Command, err error) error {
 		return fmt.Errorf("%w: %w", ErrInvalidArguments, err)
 	})
-	cmd.AddCommand(newInitCommandWithResolver(nil, resolver))
+	cmd.AddCommand(newInitCommandWithResolver(nil, resolver), newStatusCommand(), newUpdateCommand())
+	wiki := &cobra.Command{Use: "wiki", Short: "Configure Learning Wiki integration", Args: noArguments}
+	wiki.AddCommand(newInitCommandWithResolver(nil, resolver))
+	cmd.AddCommand(wiki)
 	cmd.CompletionOptions.DisableDefaultCmd = true
 	return cmd
 }
