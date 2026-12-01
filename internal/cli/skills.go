@@ -35,7 +35,7 @@ func newStatusCommand() *cobra.Command {
 
 func newUpdateCommand() *cobra.Command {
 	return &cobra.Command{
-		Use: "update", Short: "Update installed skills, preserving local edits and vault bindings", Args: noArguments,
+		Use: "update", Short: "Update an existing skill bundle including new skills, preserving local edits and bindings", Args: noArguments,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			home, err := os.UserHomeDir()
 			if err != nil {

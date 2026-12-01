@@ -77,7 +77,7 @@ func planWizardWithResolver(ctx context.Context, p setupPrompt, configPath strin
 	if err != nil {
 		return setupPlan{}, err
 	}
-	approved, err := p.Confirm(ctx, "이 설정으로 초기화할까요?", fmt.Sprintf("Vault: %s\n설정: %s\n에이전트: %v\n학습 템플릿 설치 및 로컬 설정 저장\n에이전트가 선택되어 있으면 ~/.agents/skills/learning-capture에 공통 스킬 설치 (pi·Codex 모두 탐색 가능)\n기존 파일 보존. 플러그인 설치 요청: %t (기존 설치본 유지).\n활성화·인증은 Obsidian에서 직접 수행.", resolved, configPath, plan.Agents, plan.Plugin))
+	approved, err := p.Confirm(ctx, "이 설정으로 초기화할까요?", fmt.Sprintf("Vault: %s\n설정: %s\n에이전트: %v\n학습 템플릿 설치 및 로컬 설정 저장\n에이전트가 선택되어 있으면 ~/.agents/skills/에 learning-capture·knowledge-lookup 설치 (pi·Codex 모두 탐색 가능, 세션 지침·자동 수집은 활성화하지 않음)\n기존 파일 보존. 플러그인 설치 요청: %t (기존 설치본 유지).\n활성화·인증은 Obsidian에서 직접 수행.", resolved, configPath, plan.Agents, plan.Plugin))
 	if err != nil {
 		return setupPlan{}, err
 	}

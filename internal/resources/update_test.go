@@ -16,16 +16,11 @@ func TestUpdatePreservesBindingTemplateAndLocalEdits(t *testing.T) {
 	}
 	// Simulate a prior release with its genuine installed-file manifest.
 	for i := range files {
-		if filepath.Base(files[i].Path) == "SKILL.md" {
+		if files[i].Path == filepath.Join(home, ".agents/skills/learning-capture/SKILL.md") {
 			files[i].Content = []byte("prior release\n")
 		}
 	}
-	var owned []File
-	for _, f := range files {
-		if filepath.Base(f.Path) == "SKILL.md" || filepath.Base(f.Path) == "capture.mjs" {
-			owned = append(owned, f)
-		}
-	}
+	owned := captureFiles(home, files)
 	manifest, err := manifestFile(home, owned)
 	if err != nil {
 		t.Fatal(err)
@@ -48,7 +43,7 @@ func TestUpdatePreservesBindingTemplateAndLocalEdits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(statuses) != 1 || statuses[0].State != "update-available" {
+	if statusNamed(t, statuses, "learning-capture") != "update-available" {
 		t.Fatalf("unexpected status: %+v", statuses)
 	}
 	if err := Update(home); err != nil {
@@ -66,7 +61,7 @@ func TestUpdatePreservesBindingTemplateAndLocalEdits(t *testing.T) {
 		t.Fatal(err)
 	}
 	statuses, err = Status(home)
-	if err != nil || statuses[0].State != "current" {
+	if err != nil || statusNamed(t, statuses, "learning-capture") != "current" {
 		t.Fatalf("unexpected status: %+v %v", statuses, err)
 	}
 	script := filepath.Join(home, ".agents/skills/learning-capture/scripts/capture.mjs")

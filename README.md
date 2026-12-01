@@ -3,7 +3,7 @@
 여러 프로젝트의 pi·Codex 세션에서 사용하는 개인 공통 스킬을 설치·업데이트하는 패키지.
 기존 Learning Wiki의 Go CLI, npm 플랫폼 패키지, CI/CD를 재사용합니다.
 
-현재 포함된 스킬은 **learning-capture** 하나입니다. 새로운 스킬·자동 세션 수집·자동 ingest는 이번 변경에 포함하지 않습니다.
+현재 소스(다음 릴리스)는 **learning-capture**와 **knowledge-lookup**을 포함합니다. npm `0.4.0`에는 learning-capture만 있습니다. 지식 조회·사전 허용된 자발적 수집은 스킬과 사용자 지침으로 연결하며, DB·서버·세션 훅·자동 ingest는 추가하지 않습니다. [가벼운 지식 활용·수집 흐름](docs/knowledge-workflow.md)을 참고하세요.
 
 ## 설치
 
@@ -36,7 +36,7 @@ npx @suyoung9137/nika-skills@latest update
 - 로컬 수정·삭제·심볼릭 링크·손상된 설치 기록은 충돌로 중단합니다. 강제 덮어쓰기는 제공하지 않습니다.
 - `binding.json`, Vault 설정·템플릿·학습 노트·Obsidian 파일은 업데이트하지 않습니다.
 - 기존 learning-wiki 설치는 현재 배포본과 같은 스킬 파일만 안전하게 관리 대상으로 편입합니다. 다른 내용이면 보존하고 중단합니다.
-- 설치하지 않은 스킬은 update로 신규 설치하지 않습니다. 현재는 init으로 설치합니다.
+- 현재 소스의 update는 기존 스킬 묶음이 있으면 새 번들 스킬도 설치합니다. 모든 스킬이 없는 새 환경은 init이 필요합니다. 사용자 세션 지침·자동 저장 허용은 활성화하지 않습니다.
 - status는 실행 중인 패키지에 포함된 스킬과 비교한 JSON을 출력합니다. 레지스트리를 직접 조회하지 않습니다.
 - 갱신 후 pi는 `/reload`, Codex는 필요하면 재시작합니다.
 
@@ -45,7 +45,8 @@ npx @suyoung9137/nika-skills@latest update
 ## 구조
 
 ```text
-skills/learning-capture/    # 스킬 원본: SKILL.md, scripts/
+skills/learning-capture/    # 저장 스킬·스크립트·선택적 세션 지침 예시
+skills/knowledge-lookup/    # 기존 파일 도구로 Vault를 읽는 스킬
 templates/                 # 기본 학습 노트 템플릿
 cmd/nika-skills/           # Go CLI 진입점
 internal/                  # 설치·업데이트·Vault·Obsidian 지원
@@ -60,7 +61,9 @@ scripts/                   # 패키징·배포·종단 간 검증
 
 ## Learning Wiki의 책임 경계
 
-- 수집 스킬: 명시적으로 요청한 학습 내용을 근거·예시·불확실성과 함께 정제해 저장
+- 수집 스킬: 명시적 요청 또는 사전 허용된 프로젝트/세션에서 새 학습을 근거·예시·불확실성과 함께 정제해 저장
+- 조회 스킬: sessions/와 wiki/의 관련 Markdown을 기존 파일 도구로 읽어 활용. 생성 위키는 원본·적용 조건과 대조
+- 공통 세션 지침: 설치된 `learning-capture/references/session-guidance.md`를 검토한 뒤 사용자가 실제 적용 지침에 추가. 기존 AGENTS.md 등을 자동 수정하지 않음. 모델의 호출·중복 판단·민감정보 검토는 코드로 보증하지 않음
 - Vault `sessions/`: 원본 학습 Markdown
 - Obsidian LLM Wiki: 수동 ingest 후 `wiki/` 생성·통합·연결
 - 동기화: 사용자가 선택한 도구 담당

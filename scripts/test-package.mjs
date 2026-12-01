@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const artifacts = JSON.parse(await readFile(join(root, 'dist/artifacts.json'), 'utf8'));
@@ -37,26 +38,44 @@ try {
   assert.equal(JSON.parse(await readFile(join(configDir, 'nika-skills/config.json'), 'utf8')).vault_path, vault);
   assert.ok((await stat(join(vault, 'templates/learning-note.md'))).isFile());
   const skill = join(home, '.agents/skills/learning-capture');
-  for (const file of ['SKILL.md', 'binding.json', 'scripts/capture.mjs', '.nika-skills.json']) {
+  for (const file of ['SKILL.md', 'binding.json', 'scripts/capture.mjs', '.nika-skills.json', 'references/session-guidance.md']) {
     assert.ok((await stat(join(skill, file))).isFile());
   }
+  const lookup = join(home, '.agents/skills/knowledge-lookup');
+  assert.equal(await readFile(join(lookup, 'SKILL.md'), 'utf8'), await readFile(join(root, 'skills/knowledge-lookup/SKILL.md'), 'utf8'));
   const capture = join(skill, 'scripts/capture.mjs');
+  const resolved = spawnSync(process.execPath, [capture, '--vault'], { cwd: project, env, encoding: 'utf8', timeout: 10000 });
+  assert.equal(resolved.status, 0, resolved.stderr);
+  assert.deepEqual(JSON.parse(resolved.stdout), { vault_path: await realpath(vault) });
   const note = '# 설치 검증 노트\n\n근거: 로컬 패키지 테스트.\n';
   const captured = spawnSync(process.execPath, [capture], { cwd: project, env, input: note, encoding: 'utf8', timeout: 10000 });
   assert.equal(captured.status, 0, captured.stderr);
   const notePath = JSON.parse(captured.stdout).path;
   assert.equal(await realpath(dirname(notePath)), await realpath(join(vault, 'sessions')));
   assert.equal(await readFile(notePath, 'utf8'), note);
-  for (const file of ['SKILL.md', 'scripts/capture.mjs']) {
+  for (const file of ['SKILL.md', 'scripts/capture.mjs', 'references/session-guidance.md']) {
     assert.equal(await readFile(join(skill, file), 'utf8'), await readFile(join(root, 'skills/learning-capture', file), 'utf8'));
   }
   const run = args => spawnSync(launcher, args, { cwd: project, env, encoding: 'utf8', timeout: 10000 });
-  assert.equal(run(['update']).status, 0);
-  assert.equal(JSON.parse(run(['status']).stdout)[0].state, 'current');
+  // Exercise a one-skill prior bundle with a real previous-file hash.
+  const priorSkill = '# Prior release\n';
+  const manifestPath = join(skill, '.nika-skills.json');
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  manifest.files['SKILL.md'] = createHash('sha256').update(priorSkill).digest('hex');
+  await writeFile(join(skill, 'SKILL.md'), priorSkill);
+  await writeFile(manifestPath, JSON.stringify(manifest));
+  await rm(lookup, { recursive: true });
+  const updated = run(['update']);
+  assert.equal(updated.status, 0, updated.stderr);
+  const statuses = JSON.parse(run(['status']).stdout);
+  assert.deepEqual(statuses.map(s => s.name).sort(), ['knowledge-lookup', 'learning-capture']);
+  assert.ok(statuses.every(s => s.state === 'current'));
+  assert.equal(await readFile(join(skill, 'SKILL.md'), 'utf8'), await readFile(join(root, 'skills/learning-capture/SKILL.md'), 'utf8'));
+  assert.equal(await readFile(join(lookup, 'SKILL.md'), 'utf8'), await readFile(join(root, 'skills/knowledge-lookup/SKILL.md'), 'utf8'));
   const bindingBefore = await readFile(join(skill, 'binding.json'), 'utf8');
   const originalSkill = await readFile(join(skill, 'SKILL.md'), 'utf8');
   await writeFile(join(skill, 'SKILL.md'), 'local customization');
-  assert.equal(JSON.parse(run(['status']).stdout)[0].state, 'modified');
+  assert.equal(JSON.parse(run(['status']).stdout).find(s => s.name === 'learning-capture').state, 'modified');
   assert.equal(run(['update']).status, 1);
   assert.equal(await readFile(join(skill, 'SKILL.md'), 'utf8'), 'local customization');
   assert.equal(await readFile(join(skill, 'binding.json'), 'utf8'), bindingBefore);

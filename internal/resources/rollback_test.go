@@ -14,14 +14,12 @@ func TestUpdateRollsBackOnWriteFailure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var owned []File
 	for i := range files {
-		if filepath.Base(files[i].Path) == "SKILL.md" || filepath.Base(files[i].Path) == "capture.mjs" {
+		if files[i].Path == filepath.Join(home, ".agents/skills/learning-capture/SKILL.md") || filepath.Base(files[i].Path) == "capture.mjs" {
 			files[i].Content = []byte("prior release: " + filepath.Base(files[i].Path))
-			owned = append(owned, files[i])
 		}
 	}
-	mf, err := manifestFile(home, owned)
+	mf, err := manifestFile(home, captureFiles(home, files))
 	if err != nil {
 		t.Fatal(err)
 	}

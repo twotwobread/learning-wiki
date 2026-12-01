@@ -199,7 +199,7 @@ func inspect(home string) ([]SkillStatus, []replacement, error) {
 				status.State = "untracked"
 			}
 		}
-		if status.State != "modified" && status.State != "not-installed" {
+		if status.State != "modified" {
 			changes = append(changes, pending...)
 			if !bytes.Equal(old, mf.Content) {
 				changes = append(changes, replacement{File: mf, before: old, existed: tracked})
@@ -225,14 +225,20 @@ func updateWithWriter(home string, write func(File) error) (err error) {
 	if err != nil {
 		return err
 	}
+	hasInstall := false
 	for _, s := range statuses {
+		if s.State != "not-installed" {
+			hasInstall = true
+		}
 		if s.State == "modified" {
 			return fmt.Errorf("%w: %s has local changes or unverified legacy files", ErrConflict, s.Name)
 		}
-		if s.State == "not-installed" {
-			return fmt.Errorf("%w: %s; run init first", fs.ErrNotExist, s.Name)
-		}
 	}
+	if !hasInstall {
+		return fmt.Errorf("%w: no installed skills; run init first", fs.ErrNotExist)
+	}
+	// Existing bundle users also receive new skills. Bindings and templates
+	// remain outside the update plan; fresh machines still require init.
 	// Snapshot checks include parent links and guard against changes since planning.
 	for _, c := range changes {
 		current, e := readManaged(c.File)

@@ -25,7 +25,7 @@ func newRootCommandWithResolver(version string, resolver hostpath.Resolver) *cob
 	cmd := &cobra.Command{
 		Use:           "nika-skills",
 		Short:         "Install and update Nika\u0027s shared agent skills",
-		Long:          "Nika Skills distributes shared skills for pi and Codex. Use init (or wiki init) to install learning-capture and connect a local vault; status and update manage installed skill files.",
+		Long:          "Nika Skills distributes shared skills for pi and Codex. Use init (or wiki init) to install learning-capture and knowledge-lookup and connect a local vault; status and update manage installed skill files.",
 		Version:       version,
 		SilenceErrors: true,
 		SilenceUsage:  true,
