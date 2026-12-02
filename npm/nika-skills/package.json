@@ -1,6 +1,6 @@
 {
   "name": "@suyoung9137/nika-skills",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Install and update Nika\u0027s shared agent skills for pi and Codex",
   "license": "MIT",
   "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
@@ -9,7 +9,7 @@
   "files": ["bin/", "README.md", "LICENSE"],
   "engines": { "node": ">=22" },
   "optionalDependencies": {
-    "@suyoung9137/nika-skills-linux-x64": "0.4.0",
-    "@suyoung9137/nika-skills-darwin-arm64": "0.4.0"
+    "@suyoung9137/nika-skills-linux-x64": "0.5.0",
+    "@suyoung9137/nika-skills-darwin-arm64": "0.5.0"
   }
 }
