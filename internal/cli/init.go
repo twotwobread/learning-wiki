@@ -102,7 +102,7 @@ func newInitCommandWithResolver(fetch obsidian.Fetcher, resolver hostpath.Resolv
 				return err
 			}
 			if len(agents) > 0 {
-				if _, err = fmt.Fprintln(cmd.OutOrStdout(), "Shared learning-capture and knowledge-lookup skills installed in ~/.agents/skills/. Requires Node.js. pi: /reload. Codex: request the skill; restart if not discovered. Sandbox access to the vault may need approval. Optional session guidance: ~/.agents/skills/learning-capture/references/session-guidance.md (not enabled automatically; review before adding to your instructions)."); err != nil {
+				if _, err = fmt.Fprintln(cmd.OutOrStdout(), "Shared learning-capture, knowledge-lookup and build-learning-materials skills installed in ~/.agents/skills/. Requires Node.js; lesson authoring builds additionally use Python 3.10+. pi: /reload. Codex: request the skill; restart if not discovered. Sandbox access to the vault may need approval. Optional session guidance: ~/.agents/skills/learning-capture/references/session-guidance.md (not enabled automatically; review before adding to your instructions)."); err != nil {
 					return err
 				}
 			}

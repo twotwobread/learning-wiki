@@ -25,6 +25,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install pinned toolchains
         uses: jdx/mise-action@v3
+      - name: Python for portable lesson builder tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Go tests and checks
         run: |
           test -z "$(gofmt -l cmd internal skills templates)"
