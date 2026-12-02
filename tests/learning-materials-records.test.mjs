@@ -36,3 +36,33 @@ test('lab notes survive failed writes, step changes and export of hidden steps',
  assert.equal(p.$('#lab-card textarea').value,'first');
  assert.deepEqual((await p.export()).notes,{'lab-step-0':'first','lab-step-1':'second'});
 });
+test('damaged feedback records do not hide valid legacy or independent entries',async()=>{
+ for(const legacy of ['{broken',JSON.stringify([{section:'intro',text:'legacy'},null])]){
+  const store=storage(),key='learning-materials:course:r1:feedback';
+  store.setItem(key,legacy);store.setItem(key+':entry:bad','{broken');
+  const a=page(store);a.save('new opinion');
+  const restored=page(store),data=await restored.export();
+  assert.deepEqual(data.entries.map(e=>e.text).sort(),legacy.startsWith('[')?['legacy','new opinion']:['new opinion']);
+  assert.equal(restored.$('#feedback-status').dataset.code,'STORAGE_READ_FAILED');
+  assert.equal(store.getItem(key),legacy);assert.equal(store.getItem(key+':entry:bad'),'{broken');
+ }
+});
+test('lab revisits and hidden-step exports read latest saved notes across tabs',async()=>{
+ const store=storage(),step={title:'s'},lab={steps:[step,step]};
+ const a=page(store,lab),b=page(store,lab);
+ a.$('#lab-card textarea').value='old';a.$('#lab-card textarea').oninput();
+ b.$('#lab-next').onclick();b.$('#lab-prev').onclick();
+ assert.equal(b.$('#lab-card textarea').value,'old');b.$('#lab-next').onclick();
+ a.$('#lab-card textarea').value='new';a.$('#lab-card textarea').oninput();
+ assert.equal((await b.export()).notes['lab-step-0'],'new');
+ b.$('#lab-prev').onclick();assert.equal(b.$('#lab-card textarea').value,'new');
+ a.$('#lab-card textarea').value='latest';a.$('#lab-card textarea').oninput();
+ assert.equal((await b.export()).notes['lab-step-0'],'latest');
+ assert.equal(b.$('#lab-card textarea').value,'latest');
+ store.setItem=()=>{throw Error();};
+ b.$('#lab-card textarea').value='unsaved';b.$('#lab-card textarea').oninput();
+ store.data.set('learning-materials:course:r1:lab:note:0','external');
+ b.$('#lab-next').onclick();b.$('#lab-prev').onclick();
+ assert.equal(b.$('#lab-card textarea').value,'unsaved');
+ assert.equal((await b.export()).notes['lab-step-0'],'unsaved');
+});

@@ -6,16 +6,22 @@
  const valid=e=>e&&typeof e.text==='string'&&typeof e.section==='string';
  function status(code,text){$('#feedback-status').dataset.code=code;$('#feedback-status').textContent=text;}
  function refresh(){
-  try{
-   // Read legacy arrays without rewriting them or migrating across tabs.
+  let failed=false;
+  const attempt=fn=>{try{fn();}catch(error){failed=true;}};
+  attempt(()=>{
    const raw=localStorage.getItem(key);
-   if(raw){const old=JSON.parse(raw);if(!Array.isArray(old)||old.some(e=>!valid(e)))throw Error();old.forEach((e,i)=>entries.set('legacy:'+i,e));}
+   if(raw){const old=JSON.parse(raw);if(!Array.isArray(old))throw Error();old.forEach((e,i)=>{if(valid(e))entries.set('legacy:'+i,e);else failed=true;});}
+  });
+  try{
    for(let i=0;i<localStorage.length;i++){
     const name=localStorage.key(i);if(!name?.startsWith(prefix))continue;
+    attempt(()=>{
     const value=JSON.parse(localStorage.getItem(name));if(!valid(value)||typeof value.id!=='string'||name!==prefix+value.id)throw Error();
     entries.set(value.id,value);
+    });
    }
-  }catch(error){status('STORAGE_READ_FAILED','일부 저장 기록을 읽지 못했습니다. 원본은 유지하며 현재 의견은 파일로 내보낼 수 있습니다.');}
+  }catch(error){failed=true;}
+  if(failed)status('STORAGE_READ_FAILED','일부 저장 기록을 읽지 못했습니다. 원본은 유지하며 현재 의견은 파일로 내보낼 수 있습니다.');
  }
  function draw(){const list=$('#feedback-list');list.replaceChildren(...[...entries.values()].map(e=>{const li=document.createElement('li');li.textContent=`${e.section} · ${e.category||''}: ${e.text}`;return li;}));$('#feedback-count').textContent=entries.size+'개 의견';}
  function open(section){refresh();draw();$('#feedback-section').value=section||'전체';dialog.showModal();$('#feedback-text').focus();}

@@ -1,10 +1,10 @@
 'use strict';
 (()=>{const L=window.PILOT_LAB,$=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let i=0;
- const key='learning-materials:'+window.LESSON.id+':'+window.LESSON.revision+':lab',memory=new Map();
- function read(k){if(memory.has(k))return memory.get(k);try{const value=localStorage.getItem(k);if(value!==null)memory.set(k,value);return value;}catch(e){return null;}}
- function save(k,v){memory.set(k,String(v));try{localStorage.setItem(k,v);}catch(e){$('#storageNotice').dataset.code='STORAGE_WRITE_FAILED';$('#storageNotice').textContent='저장 실패 · 메모는 이 화면의 메모리에 유지됩니다. 닫기 전에 피드백 파일로 내보내세요.';}}
+ const key='learning-materials:'+window.LESSON.id+':'+window.LESSON.revision+':lab',memory=new Map(),unsaved=new Set();
+ function read(k){if(unsaved.has(k))return memory.get(k);try{const value=localStorage.getItem(k);memory.set(k,value);return value;}catch(e){return memory.get(k)??null;}}
+ function save(k,v){memory.set(k,String(v));unsaved.add(k);try{localStorage.setItem(k,v);unsaved.delete(k);}catch(e){$('#storageNotice').dataset.code='STORAGE_WRITE_FAILED';$('#storageNotice').textContent='저장 실패 · 메모는 이 화면의 메모리에 유지됩니다. 닫기 전에 피드백 파일로 내보내세요.';}}
  // Include hidden steps in export, including values that could not be persisted.
- window.getLearningNotes=()=>Object.fromEntries(L.steps.map((s,n)=>['lab-step-'+n,read(key+':note:'+n)||'']));
+ window.getLearningNotes=()=>{const notes=Object.fromEntries(L.steps.map((s,n)=>['lab-step-'+n,read(key+':note:'+n)||'']));const field=$('#lab-card textarea');if(field)field.value=notes['lab-step-'+i];return notes;};
  const saved=Number(read(key));if(Number.isInteger(saved)&&saved>=0&&saved<L.steps.length)i=saved;
  $('#lab-select').innerHTML=L.steps.map((s,n)=>`<option value="${n}">${n+1}. ${E(s.title)}</option>`).join('');
  function draw(){const s=L.steps[i];$('#lab-select').value=i;$('#lab-prev').disabled=i===0;$('#lab-next').disabled=i===L.steps.length-1;$('#lab-card').innerHTML=`<section class="block"><p class="eyebrow">STEP ${i+1} / ${L.steps.length}</p><h2>${E(s.title)}</h2><p>${E(s.purpose)}</p><pre><code>${E(s.command)}</code></pre><button id="copy-command" class="secondary">명령 복사</button><span id="copy-status" role="status"></span><h3>명령이 뜻하는 것</h3><p>${E(s.meaning)}</p><h3>관찰할 결과</h3><p>${E(s.expected)}</p><div class="callout">${E(s.question)}</div><label>내 관찰과 설명<textarea data-note="lab-step-${i}"></textarea></label><details><summary>실패했을 때 · 정리</summary><p>${E(s.recovery)}</p></details></section>`;const note=$('#lab-card textarea');note.value=read(key+':note:'+i)||'';note.oninput=()=>save(key+':note:'+i,note.value);$('#copy-command').onclick=async()=>{try{await navigator.clipboard.writeText(s.command);$('#copy-status').textContent=' 복사됨';}catch(e){$('#copy-status').textContent=' 복사가 차단되었습니다. 명령을 선택해 복사하세요.';}};save(key,i);}
