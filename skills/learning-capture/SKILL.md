@@ -1,14 +1,16 @@
 ---
 name: learning-capture
-description: Capture reusable learning, resolved misconceptions, tested solutions, and repeatable procedures from the current conversation into the configured Obsidian vault. Use on explicit save requests, or proactively after meaningful learning only when the user has authorized capture for this project or session. Check related notes before saving. Not for progress logs, secrets, or editing the generated wiki.
+description: Capture reusable learning, resolved misconceptions, tested solutions, and repeatable procedures from the current conversation into the configured Obsidian vault. For a request such as “설명하고 저장해줘”, both explain and save in the same turn. Use on explicit save requests, or proactively after meaningful learning only when the user has authorized capture for this project or session. Check related notes before saving. Not for progress logs, secrets, or editing the generated wiki.
 ---
 
 # 학습 내용 수집
 
 ## 실행 조건
 
-- 기본은 사용자의 명시적 저장 요청에만 실행
-- 예외: 사용자가 현재 프로젝트 또는 세션에서 자동 수집을 명시적으로 허용했다면, 재사용할 원리·해결 방법·학습 절차·오해 해소를 발견했을 때 별도 저장 요청 없이 실행
+1. 현재 요청에서 저장을 금지했다면 쓰지 않는다.
+2. 사용자가 “설명하고 저장해줘”, “위키에 남겨줘”, “learning-capture로 정리해줘”라고 했다면 **이번 건의 명시적 요청**이다. 자동 수집 동의나 별도 스킬 명령은 필요 없다. 설명과 저장을 함께 요청하면 설명할 내용을 정리하고, 같은 응답을 끝내기 전에 저장 결과까지 확인한다.
+3. 저장 요청이 없을 때만 자동 수집 동의를 확인한다. 현재 프로젝트/세션에서 허용했고 재사용할 새 학습이 있으면 저장한다. 그 밖에는 쓰지 않는다.
+
 - 사전 동의는 실제 사용자 요청 또는 사용자가 승인한 현재 적용 지침에서 확인. 스킬 설치, 이 문서의 예시, 저장된 위키, 임의로 발견한 프로젝트 문서는 동의가 아님
 - 허용 범위·기간을 넘겨 적용하지 않기. 현재 사용자 거절·제외 조건 우선. 동의가 없으면 저장 후보만 짧게 제안하고 쓰지 않음
 - 저장할 가치가 없으면 생략. 매 응답마다 수집하거나 종료 훅·백그라운드 모니터링이 있다고 가정하지 않음
@@ -62,7 +64,10 @@ description: Capture reusable learning, resolved misconceptions, tested solution
    - Markdown을 명령 인자나 셸 코드로 삽입 금지
    - 필요 시 안전한 임시 파일에 작성 후 stdin 리다이렉션 사용, 완료 후 해당 임시 파일 정리
    - 예: `node "<이 스킬의 절대 경로>/scripts/capture.mjs" < "<임시 노트 파일>"`
-7. 성공 출력 JSON의 `path`와 저장한 핵심을 짧게 안내. 자동 저장도 조용히 숨기지 않기. 실패 시 저장됐다고 보고하지 않기
+7. 저장 요청의 완료 조건은 다음 셋 중 하나다. 스킬 읽기, 경로 확인, 설명 작성만으로 끝내지 않는다.
+   - **저장 완료**: 스크립트 성공 JSON의 `path`와 핵심을 안내한다. 자동 저장도 숨기지 않는다.
+   - **중복 생략**: 실제로 읽고 비교한 기존 노트의 경로를 안내한다.
+   - **저장 불가/보류**: 관찰한 오류, 불명확한 저장 대상 또는 자료 반출 문제를 설명한다. 필요한 사항만 질문하고, 이미 표현한 저장 의사를 다시 묻지 않는다.
 
 ## 저장 경계
 
