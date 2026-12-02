@@ -1,6 +1,6 @@
 {
   "name": "@suyoung9137/nika-skills-darwin-arm64",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "macOS arm64 binary for nika-skills",
   "license": "MIT",
   "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
