@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
 """Build an authored lesson into a NEW standalone preview directory. No network calls."""
-import argparse,json,shutil,tempfile,hashlib
+import argparse,json,shutil,tempfile,hashlib,sys,errno
 from pathlib import Path
 from html import escape as e
+from urllib.parse import quote
 from renderers.diagrams import render as diagram
 STUDIO=Path(__file__).resolve().parent
 KINDS={'explanation','worked-example','guided-practice','simulation','independent-task','retrieval','sources'}
+class BuildError(ValueError):
+ def __init__(self,code,message):super().__init__(message);self.code=code
+def url(path):
+ """Encode filename characters for a URL, then escape the HTML attribute."""
+ return e(quote(Path(path).as_posix(),safe='/'),quote=True)
 def local(root,name):
  p=Path(name)
- if p.is_absolute() or '..' in p.parts:raise ValueError('Source paths must stay within the course')
+ if p.is_absolute() or '..' in p.parts:raise BuildError('SOURCE_PATH_ESCAPE','Source paths must stay within the course')
  target=root/p
- if target.is_symlink() or any(x.is_symlink() for x in target.parents if x!=root and root in x.parents):raise ValueError('Source symlinks are not supported')
- if not target.is_file() or not target.resolve().is_relative_to(root.resolve()):raise ValueError('Missing or external source '+name)
+ if target.is_symlink() or any(x.is_symlink() for x in target.parents if x!=root and root in x.parents):raise BuildError('SOURCE_SYMLINK','Source symlinks are not supported')
+ if not target.resolve().is_relative_to(root.resolve()):raise BuildError('SOURCE_PATH_ESCAPE','Source paths must stay within the course')
+ if not target.is_file():raise BuildError('SOURCE_NOT_FOUND','Missing source '+name)
  return target
 def load(source):
  c=json.loads(local(source,'lesson.json').read_text(encoding='utf-8'));ids=set()
@@ -29,7 +36,7 @@ def load(source):
     local(source,script)
  qids=set()
  for q in c.get('questions',[]):
-  if q['id'] in qids or q['section'] not in ids:raise ValueError('Invalid question identity or section')
+  if not isinstance(q['id'],str) or not q['id'] or q['id'] in qids or q['section'] not in ids:raise ValueError('Invalid question identity or section')
   qids.add(q['id'])
   if not isinstance(q.get('objective'),int) or not 0<=q['objective']<len(c['objectives']):raise ValueError('Unmapped question objective')
   if len(q['options'])<2 or len(q['explanations'])!=len(q['options']) or not q['correct'] or len(set(q['correct']))!=len(q['correct']) or any(type(i)!=int or i<0 or i>=len(q['options']) for i in q['correct']):raise ValueError('Invalid answers')
@@ -42,17 +49,20 @@ def load(source):
 def shell(c,title,body,kind='lesson',scripts=()):
  config=json.dumps({'id':c['id'],'revision':c['revision']},ensure_ascii=False).replace('</','<\\/')
  js=['quiz-data.js','quiz-model.js','quiz-app.js'] if kind=='quiz' else ['lesson.js']
- script_tags=''.join('<script defer src="runtime/'+x+'"></script>' for x in js)+''.join('<script defer src="'+e(x,quote=True)+'"></script>' for x in scripts)
+ script_tags=''.join('<script defer src="runtime/'+x+'"></script>' for x in js)+''.join('<script defer src="'+url(x)+'"></script>' for x in scripts)
  options='<option>전체</option>'+''.join('<option value="'+e(b['id'],quote=True)+'">'+e(b['title'])+'</option>' for b in c['blocks'])
- feedback=f'''<button class="feedback-launch" data-feedback="전체">피드백 남기기</button><dialog id="feedback-dialog"><h2>학습 자료 피드백</h2><p>이 브라우저에만 저장됩니다. 파일로 내보내 작성자에게 전달하세요. 자동 전송하지 않습니다. 현재 화면 메모와 실험 상태가 포함될 수 있습니다.</p><label>대상<select id="feedback-section">{options}</select></label><label>종류<select id="feedback-category"><option>설명</option><option>도식</option><option>실험</option><option>정확성</option><option>좋았던 점</option></select></label><label>의견<textarea id="feedback-text"></textarea></label><div class="actions"><button id="feedback-save">의견 저장</button><button id="feedback-export">파일 내보내기</button><button id="feedback-close">닫기</button></div><p id="feedback-status" role="status"></p><h3 id="feedback-count"></h3><ul id="feedback-list"></ul></dialog>'''
+ feedback=f'''<button class="feedback-launch" data-feedback="전체">피드백 남기기</button><dialog id="feedback-dialog"><h2>학습 자료 피드백</h2><p>이 브라우저에만 저장됩니다. 파일로 내보내 작성자에게 전달하세요. 자동 전송하지 않습니다. 이 페이지의 학습 메모(실습의 다른 단계 포함)와 실험 상태가 포함될 수 있습니다.</p><label>대상<select id="feedback-section">{options}</select></label><label>종류<select id="feedback-category"><option>설명</option><option>도식</option><option>실험</option><option>정확성</option><option>좋았던 점</option></select></label><label>의견<textarea id="feedback-text"></textarea></label><div class="actions"><button id="feedback-save">의견 저장</button><button id="feedback-export">파일 내보내기</button><button id="feedback-close">닫기</button></div><p id="feedback-status" role="status"></p><h3 id="feedback-count"></h3><ul id="feedback-list"></ul></dialog>'''
  outline=''.join(f'<a href="index.html#{e(b["id"],quote=True)}">{e(b["title"])}</a>' for b in c['blocks'])
  return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><link rel="stylesheet" href="runtime/style.css"><link rel="stylesheet" href="runtime/components.css"><script>window.LESSON={config};</script>{script_tags}<script defer src="runtime/feedback.js"></script></head><body data-page="{kind}"><header><a class="brand" href="index.html">{e(c['title'])}</a><nav><button id="outlineToggle" aria-expanded="true" aria-controls="outline">목차 접기</button><a href="labs.html">실습</a><a href="quiz.html">Quiz</a><a href="review.html">독립 복습</a></nav></header><p id="storageNotice" role="status"></p><div class="layout"><aside id="outline">{outline}</aside><main>{body}</main></div>{feedback}</body></html>'''
 def build(source,output):
- source=source.resolve();c=load(source)
- if output.exists() or output.is_symlink():raise FileExistsError('Use a new preview directory; existing output and records are preserved')
+ source=source.resolve();parent=output.parent.resolve()
+ # Reject aliases and nested destinations before creating temporary files.
+ if parent.is_relative_to(source) or parent.is_relative_to(STUDIO):raise BuildError('OUTPUT_OVERLAP','Output must be outside source and studio directories')
+ if output.exists() or output.is_symlink():raise BuildError('OUTPUT_EXISTS','Use a new preview directory; existing output and records are preserved')
+ c=load(source)
  # Validate assets before producing output; never copy symlinks out of the project.
  assets=source/'assets'
- if assets.is_symlink() or (assets.exists() and any(p.is_symlink() for p in assets.rglob('*'))):raise ValueError('Asset symlinks are not supported')
+ if assets.is_symlink() or (assets.exists() and any(p.is_symlink() for p in assets.rglob('*'))):raise BuildError('SOURCE_SYMLINK','Asset symlinks are not supported')
  with tempfile.TemporaryDirectory(prefix='.learning-build-',dir=output.parent) as temp:
   out=Path(temp)/'output';out.mkdir();shutil.copytree(STUDIO/'runtime',out/'runtime')
   if assets.exists():shutil.copytree(assets,out/'assets')
@@ -79,7 +89,7 @@ def build(source,output):
    (out/'runtime/lab-data.js').write_text('window.PILOT_LAB='+json.dumps(lab,ensure_ascii=False).replace('</','<\\/')+';',encoding='utf-8');labscripts=['runtime/lab-data.js','runtime/labs.js']
   (out/'labs.html').write_text(shell(c,'실습',labbody,scripts=labscripts),encoding='utf-8')
   reviews='<h1>독립 복습 영상</h1>'
-  for clip in c.get('clips',[]):reviews+=f'<section class="panel"><h2>{e(clip["title"])}</h2><p>{e(clip["kind"])}</p><video controls preload="none" src="{e(clip["video"],quote=True)}"></video><a href="{e(clip["video"],quote=True)}" download>영상 저장</a> · <a href="{e(clip["transcript"],quote=True)}">대본</a></section>'
+  for clip in c.get('clips',[]):reviews+=f'<section class="panel"><h2>{e(clip["title"])}</h2><p>{e(clip["kind"])}</p><video controls preload="none" src="{url(clip["video"])}"></video><a href="{url(clip["video"])}" download>영상 저장</a> · <a href="{url(clip["transcript"])}">대본</a></section>'
   if not c.get('clips'):reviews+='<p>아직 영상이 없습니다. 대본만 작성한 상태를 완성 영상으로 표시하지 않습니다.</p>'
   (out/'review.html').write_text(shell(c,'독립 복습',reviews),encoding='utf-8')
   # mkdir is exclusive even if another process created the target after validation.
@@ -90,4 +100,8 @@ def build(source,output):
    shutil.rmtree(output);raise
  print(json.dumps({'output':str(output),'lesson':c['id'],'status':c.get('status','unspecified')},ensure_ascii=True))
 if __name__=='__main__':
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('source',type=Path);p.add_argument('output',type=Path);a=p.parse_args();build(a.source,a.output)
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('source',type=Path);p.add_argument('output',type=Path);a=p.parse_args()
+ try:build(a.source,a.output)
+ except (BuildError,ValueError,KeyError,TypeError,OSError) as error:
+  code=error.code if isinstance(error,BuildError) else (errno.errorcode.get(error.errno,'IO_ERROR') if isinstance(error,OSError) else 'INVALID_LESSON')
+  print(json.dumps({'code':code,'message':str(error)},ensure_ascii=True),file=sys.stderr);sys.exit(1)

@@ -28,12 +28,12 @@
   $('#downloadCommands').onclick=()=>download(c.id+'-commands.txt',c.lab.steps.map((s,i)=>`# ${i+1}. ${s.title}\n# ${s.purpose}\n${s.command}\n`).join('\n')+'\n# 정리\n'+c.lab.cleanup,'text/plain');load();
  }
  if(document.body.dataset.page==='quiz'){
-  const bank={};for(const c of C)for(const q of c.quiz)bank[q.id]={...q,chapter:c.id,title:c.title,file:c.file};
+  const bank=Object.create(null);for(const c of C)for(const q of c.quiz)bank[q.id]={...q,chapter:c.id,title:c.title,file:c.file};
   const key='quiz';let state=null;
   const raw=read(key,null);if(raw){try{state=M.validate(raw,bank,identity);}catch(e){blocked.add(key);notice('기존 Quiz 기록이 현재 문제 집합과 맞지 않아 덮어쓰지 않습니다. 원본을 내보내거나 새 풀이를 선택하세요.');}}
   $('#quizScope').innerHTML='<option value="all">전체 범위 · '+Object.keys(bank).length+'문항</option>'+C.map(c=>`<option value="${c.id}">${E(c.id+' · '+c.title)} (${c.quiz.length}문항)</option>`).join('');const requested=new URLSearchParams(location.search).get('ch');if(C.some(c=>c.id===requested))$('#quizScope').value=requested;
   function persist(){if(state)save(key,state);}
-  function answer(id){return state.answers[id]||{selected:[],submitted:false};}
+  function answer(id){return Object.hasOwn(state.answers,id)?state.answers[id]:{selected:[],submitted:false};}
   function explain(q,a){const success=a.submitted&&M.grade(a.selected,q.correct);return `<div class="feedback ${success?'correct':'incorrect'}"><h3>${a.submitted?(success?'정답':'오답'):'미제출 · 0점'}</h3><p>정답: ${q.correct.map(i=>String.fromCharCode(65+i)).join(', ')}</p><ul>${q.explanations.map((e,i)=>`<li><strong>${String.fromCharCode(65+i)}</strong> ${E(e)}</li>`).join('')}</ul><a href="${q.file}#${E(q.section)}">${E(q.chapter+'장 · 해당 개념으로 돌아가기')}</a></div>`;}
   function render(){
    document.body.classList.toggle('quiz-running',!!state&&state.phase==='active');
@@ -54,7 +54,7 @@
   function recordText(){if(state)return JSON.stringify(state,null,2);try{return localStorage.getItem(prefix+key);}catch(e){return null;}}
   $('#exportQuiz').onclick=()=>download('learning-quiz-record.json',recordText()||'null');
   $('#resetQuiz').onclick=()=>{if(!confirm('기존 기록을 파일로 저장하고 새 풀이를 시작할까요?'))return;const old=recordText();if(old)download('learning-quiz-archive-'+Date.now()+'.json',old);blocked.delete(key);state=null;save(key,null);notice('');render();};
-  $('#importQuiz').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const next=M.validate(JSON.parse(await file.text()),bank,identity);if(state&&!confirm('현재 기록을 저장한 뒤 가져온 기록으로 바꿀까요?'))return;const old=recordText();if(old)download('learning-quiz-before-import.json',old);blocked.delete(key);state=next;persist();notice('');render();$('#quizMessage').textContent='기록을 가져왔습니다.';}catch(error){$('#quizMessage').textContent='가져오기 실패: '+error.message;}finally{e.target.value='';}};
+  $('#importQuiz').onchange=async e=>{const file=e.target.files[0];if(!file)return;$('#quizMessage').dataset.code='IMPORTING';try{const next=M.validate(JSON.parse(await file.text()),bank,identity);if(state&&!confirm('현재 기록을 저장한 뒤 가져온 기록으로 바꿀까요?')){$('#quizMessage').dataset.code='CANCELLED';return;}const old=recordText();if(old)download('learning-quiz-before-import.json',old);blocked.delete(key);state=next;persist();notice('');render();$('#quizMessage').dataset.code='IMPORTED';$('#quizMessage').textContent='기록을 가져왔습니다.';}catch(error){$('#quizMessage').dataset.code=error.code||(error instanceof SyntaxError?'INVALID_JSON':'IMPORT_FAILED');$('#quizMessage').textContent='가져오기 실패: '+error.message;}finally{e.target.value='';}};
   render();
  }
 })();
