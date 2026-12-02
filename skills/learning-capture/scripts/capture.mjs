@@ -5,8 +5,8 @@ import { randomUUID } from 'node:crypto';
 
 async function main() {
   const args = process.argv.slice(2);
-  if (args.length && !(args.length === 1 && args[0] === '--template')) {
-    throw new Error('Usage: capture.mjs [--template]; Markdown is read from stdin');
+  if (args.length && !(args.length === 1 && ['--template', '--vault'].includes(args[0]))) {
+    throw new Error('Usage: capture.mjs [--template | --vault]; Markdown is read from stdin');
   }
   const skillDir = dirname(dirname(fileURLToPath(import.meta.url)));
   const binding = JSON.parse(await readFile(join(skillDir, 'binding.json'), 'utf8'));
@@ -14,6 +14,11 @@ async function main() {
   const config = JSON.parse(await readFile(binding.config_path, 'utf8'));
   if (config.version !== 1 || typeof config.vault_path !== 'string' || !isAbsolute(config.vault_path)) throw new Error('Invalid local vault configuration; run init');
   const root = await realpath(config.vault_path);
+  if (args[0] === '--vault') {
+    if (!(await lstat(root)).isDirectory()) throw new Error('Vault must be a directory');
+    process.stdout.write(JSON.stringify({ vault_path: root }) + '\n');
+    return;
+  }
   if (args[0] === '--template') {
     const template = join(root, 'templates', 'learning-note.md');
     if (await realpath(template) !== template) throw new Error('Template symlinks are not supported');

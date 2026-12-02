@@ -38,8 +38,13 @@ func TestSkillLifecycleAndWikiAlias(t *testing.T) {
 	if err := json.Unmarshal(output, &statuses); err != nil {
 		t.Fatal(err)
 	}
-	if code != 0 || len(statuses) != 1 || statuses[0].State != "current" {
+	if code != 0 || len(statuses) != 2 {
 		t.Fatalf("status: %d %s", code, output)
+	}
+	for _, s := range statuses {
+		if s.State != "current" {
+			t.Fatalf("skill not current: %+v", s)
+		}
 	}
 	path := filepath.Join(home, ".agents/skills/learning-capture/SKILL.md")
 	if err := os.WriteFile(path, []byte("local edit"), 0600); err != nil {

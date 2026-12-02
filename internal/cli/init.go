@@ -102,7 +102,7 @@ func newInitCommandWithResolver(fetch obsidian.Fetcher, resolver hostpath.Resolv
 				return err
 			}
 			if len(agents) > 0 {
-				if _, err = fmt.Fprintln(cmd.OutOrStdout(), "Shared learning-capture skill installed in ~/.agents/skills/. Requires Node.js. pi: /reload then /skill:learning-capture. Codex: request learning-capture; restart if not discovered. Sandbox access to the vault may need approval."); err != nil {
+				if _, err = fmt.Fprintln(cmd.OutOrStdout(), "Shared learning-capture and knowledge-lookup skills installed in ~/.agents/skills/. Requires Node.js. pi: /reload. Codex: request the skill; restart if not discovered. Sandbox access to the vault may need approval. Optional session guidance: ~/.agents/skills/learning-capture/references/session-guidance.md (not enabled automatically; review before adding to your instructions)."); err != nil {
 					return err
 				}
 			}
@@ -122,8 +122,8 @@ func newInitCommandWithResolver(fetch obsidian.Fetcher, resolver hostpath.Resolv
 	}
 	cmd.Flags().StringVar(&path, "vault", "", "Absolute path to the local vault (WSL also accepts Windows drive paths)")
 	cmd.Flags().BoolVar(&create, "create", false, "Allow creation of a missing vault directory")
-	cmd.Flags().StringSliceVar(&agents, "agents", []string{"pi", "codex"}, "Install shared capture skill for pi,codex (visible to both; installed by default)")
-	cmd.Flags().BoolVar(&noSkill, "no-skill", false, "Skip the default shared capture skill installation")
+	cmd.Flags().StringSliceVar(&agents, "agents", []string{"pi", "codex"}, "Install shared skills for pi,codex (visible to both; installed by default)")
+	cmd.Flags().BoolVar(&noSkill, "no-skill", false, "Skip the default shared skill bundle installation")
 	cmd.Flags().BoolVar(&plugin, "plugin", false, "Consent to download Karpathy LLM Wiki 1.28.0 from GitHub (Apache-2.0); requires Obsidian >= 1.11.4; preserve existing installs")
 	return cmd
 }

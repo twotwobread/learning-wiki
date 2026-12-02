@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, copyFile, readFile, readdir, rm, symlink } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, copyFile, readFile, readdir, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -38,6 +38,26 @@ test('reads the vault template without capturing a note', async t => {
   await writeFile(join(f.vault, 'templates/learning-note.md'), template);
   const result = f.run('', ['--template']); assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, template);
+  assert.deepEqual(await readdir(join(f.vault, 'sessions')), []);
+});
+
+test('resolves the configured vault read-only from an unrelated working directory', async t => {
+  const f = await fixture(t);
+  const result = f.run('', ['--vault']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { vault_path: await realpath(f.vault) });
+  assert.deepEqual(await readdir(join(f.vault, 'sessions')), []);
+  await rm(f.config);
+  assert.notEqual(f.run('', ['--vault']).status, 0);
+});
+
+test('rejects unsupported or combined options without writes', async t => {
+  const f = await fixture(t);
+  for (const args of [['--unknown'], ['--vault', '--template'], ['--vault', 'extra']]) {
+    const result = f.run('', args);
+    assert.notEqual(result.status, 0);
+    assert.equal(result.stdout, '');
+  }
   assert.deepEqual(await readdir(join(f.vault, 'sessions')), []);
 });
 

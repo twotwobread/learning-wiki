@@ -25,9 +25,17 @@ func TestInstallRepeatableAndShared(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, "templates", "learning-note.md")); err != nil {
 		t.Fatal(err)
 	}
-	entries, _ := os.ReadDir(filepath.Dir(filepath.Dir(skill)))
-	if len(entries) != 1 {
-		t.Fatal("duplicate skill installation")
+	entries, err := os.ReadDir(filepath.Dir(filepath.Dir(skill)))
+	if err != nil || len(entries) != 2 || entries[0].Name() != "knowledge-lookup" || entries[1].Name() != "learning-capture" {
+		t.Fatalf("expected one shared installation per bundled skill: %v %v", entries, err)
+	}
+	for _, path := range []string{
+		filepath.Join(home, ".agents/skills/knowledge-lookup/SKILL.md"),
+		filepath.Join(home, ".agents/skills/learning-capture/references/session-guidance.md"),
+	} {
+		if data, err := os.ReadFile(path); err != nil || len(data) == 0 {
+			t.Fatalf("missing bundled resource: %s %v", path, err)
+		}
 	}
 }
 

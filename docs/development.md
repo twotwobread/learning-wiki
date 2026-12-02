@@ -115,7 +115,9 @@ CGO_ENABLED=1 mise exec -- go test -race ./...
 ## 소스·업데이트 구조
 
 - `skills/<name>/`와 `templates/`를 Go embed로 직접 포함. 중간 생성·복사 단계 없음
-- `init`과 `wiki init`은 현재 learning-capture 설치·Vault 연결의 같은 진입점
+- `init`과 `wiki init`은 learning-capture·knowledge-lookup 설치·Vault 연결의 같은 진입점 (두 스킬은 다음 릴리스)
+- 현재 update는 기존 묶음에 새 번들 스킬도 추가. binding·템플릿·사용자 지침은 보존
+- 공통 세션 지침은 사용자가 검토해 연결하는 예시이며, 자동 실행·수집 정책 엔진은 추가하지 않음. [동작·수동 평가](knowledge-workflow.md) 참고
 - `status`는 실행 중인 패키지와 설치본을 비교한 JSON 출력. 온라인 최신 버전 조회가 아님
 - `update`는 스킬별 `.nika-skills.json`의 이전 배포 해시로 로컬 수정 여부를 검사
 - binding·Vault·사용자 템플릿은 갱신하지 않음. 동시 실행 및 강제 종료 복구는 지원하지 않음
