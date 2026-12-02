@@ -26,10 +26,14 @@ func TestInstallRepeatableAndShared(t *testing.T) {
 		t.Fatal(err)
 	}
 	entries, err := os.ReadDir(filepath.Dir(filepath.Dir(skill)))
-	if err != nil || len(entries) != 2 || entries[0].Name() != "knowledge-lookup" || entries[1].Name() != "learning-capture" {
+	if err != nil || len(entries) != 3 || entries[0].Name() != "build-learning-materials" || entries[1].Name() != "knowledge-lookup" || entries[2].Name() != "learning-capture" {
 		t.Fatalf("expected one shared installation per bundled skill: %v %v", entries, err)
 	}
 	for _, path := range []string{
+		filepath.Join(home, ".agents/skills/build-learning-materials/SKILL.md"),
+		filepath.Join(home, ".agents/skills/build-learning-materials/scripts/create-course.mjs"),
+		filepath.Join(home, ".agents/skills/build-learning-materials/assets/studio/build.py"),
+		filepath.Join(home, ".agents/skills/build-learning-materials/assets/studio/runtime/feedback.js"),
 		filepath.Join(home, ".agents/skills/knowledge-lookup/SKILL.md"),
 		filepath.Join(home, ".agents/skills/learning-capture/references/session-guidance.md"),
 	} {

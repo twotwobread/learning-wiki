@@ -40,8 +40,9 @@ func TestUpdateAddsNewBundledSkillWithoutChangingUserFiles(t *testing.T) {
 	// Simulate an older bundle containing only learning-capture.
 	var old []File
 	lookup := filepath.Join(home, ".agents/skills/knowledge-lookup") + string(filepath.Separator)
+	materials := filepath.Join(home, ".agents/skills/build-learning-materials") + string(filepath.Separator)
 	for _, f := range files {
-		if !strings.HasPrefix(f.Path, lookup) {
+		if !strings.HasPrefix(f.Path, lookup) && !strings.HasPrefix(f.Path, materials) {
 			old = append(old, f)
 		}
 	}
@@ -72,11 +73,19 @@ func TestUpdateAddsNewBundledSkillWithoutChangingUserFiles(t *testing.T) {
 	if statusNamed(t, statuses, "knowledge-lookup") != "not-installed" {
 		t.Fatal("new skill unexpectedly installed")
 	}
+	if statusNamed(t, statuses, "build-learning-materials") != "not-installed" {
+		t.Fatal("authoring skill unexpectedly installed")
+	}
 	if err := Update(home); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(lookup, "SKILL.md")); err != nil {
 		t.Fatal(err)
+	}
+	for _, name := range []string{"SKILL.md", "scripts/create-course.mjs", "assets/studio/build.py"} {
+		if _, err := os.Stat(filepath.Join(materials, name)); err != nil {
+			t.Fatal(err)
+		}
 	}
 	for _, f := range old {
 		actual, err := os.ReadFile(f.Path)

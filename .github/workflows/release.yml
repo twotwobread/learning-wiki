@@ -23,6 +23,9 @@ jobs:
           persist-credentials: false
       - name: Install pinned toolchains from mise.toml
         uses: jdx/mise-action@v3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Validate release checkout and main ancestry
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -78,6 +81,9 @@ jobs:
         with:
           name: npm-release
           path: dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Verify and smoke test the release artifact
         env:
           RELEASE_TAG: ${{ github.ref_name }}

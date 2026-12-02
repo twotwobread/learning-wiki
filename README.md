@@ -3,7 +3,7 @@
 여러 프로젝트의 pi·Codex 세션에서 사용하는 개인 공통 스킬을 설치·업데이트하는 패키지.
 기존 Learning Wiki의 Go CLI, npm 플랫폼 패키지, CI/CD를 재사용합니다.
 
-현재 소스(다음 릴리스)는 **learning-capture**와 **knowledge-lookup**을 포함합니다. npm `0.4.0`에는 learning-capture만 있습니다. 지식 조회·사전 허용된 자발적 수집은 스킬과 사용자 지침으로 연결하며, DB·서버·세션 훅·자동 ingest는 추가하지 않습니다. [가벼운 지식 활용·수집 흐름](docs/knowledge-workflow.md)을 참고하세요.
+현재 소스(다음 릴리스)는 **learning-capture**, **knowledge-lookup**, **build-learning-materials**를 포함합니다. npm `0.4.0`에는 learning-capture만 있습니다. 지식 조회·사전 허용된 자발적 수집은 스킬과 사용자 지침으로 연결하며, DB·서버·세션 훅·자동 ingest는 추가하지 않습니다. [가벼운 지식 활용·수집 흐름](docs/knowledge-workflow.md)과 [시각적 학습 자료 제작](docs/learning-materials.md)을 참고하세요.
 
 ## 설치
 
@@ -17,7 +17,7 @@ npx @suyoung9137/nika-skills@0.4.0 init
 npx @suyoung9137/nika-skills@0.4.0 wiki init --vault "$HOME/Documents/LearningWiki" --create
 ```
 
-현재 스킬은 Vault가 필요하므로 init은 기존 Vault 연결 마법사를 유지합니다.
+수집·조회 스킬을 위한 init의 기존 Vault 연결 마법사를 유지합니다. 학습 자료 제작 스킬 자체는 Vault나 binding이 필요하지 않지만, 이번 변경에서 별도의 Vault 없는 번들 설치 명령을 추가하지는 않습니다.
 `wiki init`은 동일 기능의 명시적 진입점입니다. `--plugin`은 별도 설치 동의이며 기본값은 꺼짐입니다.
 
 발행 여부: `npm view @suyoung9137/nika-skills version`.
@@ -47,6 +47,7 @@ npx @suyoung9137/nika-skills@latest update
 ```text
 skills/learning-capture/    # 저장 스킬·스크립트·선택적 세션 지침 예시
 skills/knowledge-lookup/    # 기존 파일 도구로 Vault를 읽는 스킬
+skills/build-learning-materials/ # 학습 설계 지침·독립형 교재 제작 도구
 templates/                 # 기본 학습 노트 템플릿
 cmd/nika-skills/           # Go CLI 진입점
 internal/                  # 설치·업데이트·Vault·Obsidian 지원
@@ -58,6 +59,8 @@ scripts/                   # 패키징·배포·종단 간 검증
 
 스킬과 템플릿은 각 디렉터리의 Go embed로 바이너리에 직접 포함합니다. 배포용 사본을 수동 관리하지 않습니다.
 수정 원본은 이 저장소이며 `~/.agents/skills/`는 설치본입니다.
+
+학습 자료 제작 도구는 새 프로젝트로 복사해서 사용합니다. 주제 원고·시뮬레이션·영상·피드백은 프로젝트 소유이며 스킬 업데이트로 덮어쓰지 않습니다. HTML 빌드에는 작성 환경의 Python 3.10 이상이 필요합니다. 완성 HTML 열람에는 Python이 필요하지 않습니다.
 
 ## Learning Wiki의 책임 경계
 

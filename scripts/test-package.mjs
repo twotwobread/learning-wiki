@@ -42,6 +42,15 @@ try {
     assert.ok((await stat(join(skill, file))).isFile());
   }
   const lookup = join(home, '.agents/skills/knowledge-lookup');
+  const materials = join(home, '.agents/skills/build-learning-materials');
+  assert.equal(await readFile(join(materials, 'SKILL.md'), 'utf8'), await readFile(join(root, 'skills/build-learning-materials/SKILL.md'), 'utf8'));
+  const course = join(project, 'authored-course');
+  const created = spawnSync(process.execPath, [join(materials, 'scripts/create-course.mjs'), course, 'technical'], { cwd: project, env, encoding: 'utf8' });
+  assert.equal(created.status, 0, created.stderr);
+  const built = spawnSync('python3', ['-B', join(course, 'studio/build.py'), join(course, 'source'), join(course, 'preview')], { cwd: project, env, encoding: 'utf8' });
+  assert.equal(built.status, 0, built.stderr);
+  assert.ok((await stat(join(course, 'preview/index.html'))).isFile());
+  const originalDraft = await readFile(join(course, 'source/lesson.json'), 'utf8');
   assert.equal(await readFile(join(lookup, 'SKILL.md'), 'utf8'), await readFile(join(root, 'skills/knowledge-lookup/SKILL.md'), 'utf8'));
   const capture = join(skill, 'scripts/capture.mjs');
   const resolved = spawnSync(process.execPath, [capture, '--vault'], { cwd: project, env, encoding: 'utf8', timeout: 10000 });
@@ -65,10 +74,21 @@ try {
   await writeFile(join(skill, 'SKILL.md'), priorSkill);
   await writeFile(manifestPath, JSON.stringify(manifest));
   await rm(lookup, { recursive: true });
+  await rm(materials, { recursive: true });
   const updated = run(['update']);
   assert.equal(updated.status, 0, updated.stderr);
   const statuses = JSON.parse(run(['status']).stdout);
-  assert.deepEqual(statuses.map(s => s.name).sort(), ['knowledge-lookup', 'learning-capture']);
+  assert.deepEqual(statuses.map(s => s.name).sort(), ['build-learning-materials', 'knowledge-lookup', 'learning-capture']);
+  assert.equal(await readFile(join(materials, 'SKILL.md'), 'utf8'), await readFile(join(root, 'skills/build-learning-materials/SKILL.md'), 'utf8'));
+  assert.equal(await readFile(join(course, 'source/lesson.json'), 'utf8'), originalDraft);
+  // Installed authoring assets receive the same local-edit protection as skills.
+  const builder = join(materials, 'assets/studio/build.py');
+  const bundledBuilder = await readFile(builder, 'utf8');
+  await writeFile(builder, bundledBuilder + '\n# local customization\n');
+  assert.equal(JSON.parse(run(['status']).stdout).find(s => s.name === 'build-learning-materials').state, 'modified');
+  assert.equal(run(['update']).status, 1);
+  assert.equal(await readFile(builder, 'utf8'), bundledBuilder + '\n# local customization\n');
+  await writeFile(builder, bundledBuilder);
   assert.ok(statuses.every(s => s.state === 'current'));
   assert.equal(await readFile(join(skill, 'SKILL.md'), 'utf8'), await readFile(join(root, 'skills/learning-capture/SKILL.md'), 'utf8'));
   assert.equal(await readFile(join(lookup, 'SKILL.md'), 'utf8'), await readFile(join(root, 'skills/knowledge-lookup/SKILL.md'), 'utf8'));

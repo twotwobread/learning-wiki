@@ -38,7 +38,7 @@ func TestSkillLifecycleAndWikiAlias(t *testing.T) {
 	if err := json.Unmarshal(output, &statuses); err != nil {
 		t.Fatal(err)
 	}
-	if code != 0 || len(statuses) != 2 {
+	if code != 0 || len(statuses) != 3 {
 		t.Fatalf("status: %d %s", code, output)
 	}
 	for _, s := range statuses {
