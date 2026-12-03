@@ -23,6 +23,8 @@ Read [research-and-alignment.md](references/research-and-alignment.md) before ou
 
 Read [learning-profiles.md](references/learning-profiles.md) when choosing or implementing templates. Use technical, qualification, or paper profiles according to target performance; combine them where appropriate. Keep common controls stable while changing the reasoning and independent task. For multi-chapter work, implement or reuse a validated content schema and renderer instead of hand-copying page structures.
 
+Use the studio's editorial layout by default. Before expanding a course, read [visual-review.md](references/visual-review.md) and render the entry and the densest representative section at desktop and phone sizes. Keep layout conventions reusable; choose the question and explanatory artwork for the actual subject.
+
 Define observable outcomes before choosing pages or question counts. Teach prerequisites and expanded terms before using them. For each core concept connect: problem/need → mental model and diagram → worked example → learner prediction or practice → explanation of evidence → new situation.
 
 Include common mistakes, boundary conditions, authentic use, and relevant assessment details. Separate essential explanation from expandable detail without hiding prerequisites. Size material to the outcomes and learner; avoid arbitrary shortness or exhaustive trivia.

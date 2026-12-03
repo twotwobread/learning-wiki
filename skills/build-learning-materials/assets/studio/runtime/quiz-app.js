@@ -10,7 +10,7 @@
  function flow(path){return '<ol class="flow">'+path.map(x=>'<li>'+E(x)+'</li>').join('')+'</ol>';}
  function bindNotes(){ $$('[data-note]').forEach(el=>{el.value=read('note:'+el.dataset.note,'');el.addEventListener('input',()=>save('note:'+el.dataset.note,el.value));}); }
  const toggle=$('#outlineToggle');function outline(wide){document.body.classList.toggle('wide',wide);$('#outline').hidden=wide;toggle.setAttribute('aria-expanded',String(!wide));toggle.textContent=wide?'목차 펼치기':'목차 접기';}
- outline(read('wide',false));toggle.onclick=()=>{const wide=!document.body.classList.contains('wide');outline(wide);save('wide',wide);};bindNotes();
+ outline(read('wide',matchMedia('(max-width:700px)').matches));toggle.onclick=()=>{const wide=!document.body.classList.contains('wide');outline(wide);save('wide',wide);};bindNotes();
  if(document.body.dataset.page==='home')$$('.read-state').forEach(el=>{el.textContent=read('read:'+el.dataset.id,false)?'✓ 학습 완료 표시됨':'학습 전';});
  if(document.body.dataset.page==='chapter'){
   const c=C.find(c=>c.id===document.body.dataset.chapter);

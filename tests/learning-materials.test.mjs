@@ -29,6 +29,20 @@ test('installed authoring kit creates an independent, editable course; refuses r
   assert.ok(!(await readFile(join(target,'preview/index.html'),'utf8')).includes('personal draft'));
  }finally{await rm(temp,{recursive:true,force:true});}
 });
+test('optional editorial cover uses local, accessible course artwork and preserves the first lesson anchor',async()=>{
+ const temp=await mkdtemp(join(tmpdir(),'learning-cover-'));
+ try{
+  const target=join(temp,'course');assert.equal(spawnSync(process.execPath,[script,target,'paper']).status,0);
+  const file=join(target,'source/lesson.json'),c=JSON.parse(await readFile(file,'utf8'));
+  c.blocks[0].id='evidence';c.cover={question:'A < B?',image:'assets/plot #1.svg',alt:'Observed A versus B'};
+  await writeFile(join(target,'source',c.cover.image),'<svg xmlns="http://www.w3.org/2000/svg"/>');
+  const build=async name=>{await writeFile(file,JSON.stringify(c));return spawnSync('python3',['-B',join(target,'studio/build.py'),join(target,'source'),join(target,name)],{encoding:'utf8'});};
+  const r=await build('ok');assert.equal(r.status,0,r.stderr);
+  const html=await readFile(join(target,'ok/index.html'),'utf8');for(const part of ['A &lt; B?','src="assets/plot%20%231.svg"','alt="Observed A versus B"','href="#evidence"'])assert.ok(html.includes(part),part);
+  delete c.cover.alt;failure(await build('no-alt'),'INVALID_LESSON');
+  c.cover.alt='plot';c.cover.image='assets/../../outside.svg';failure(await build('escaped'),'SOURCE_PATH_ESCAPE');
+ }finally{await rm(temp,{recursive:true,force:true});}
+});
 test('quiz records cannot cross course or bank identity, even with identical question IDs',()=>{
  const M=require('../skills/build-learning-materials/assets/studio/runtime/quiz-model.js');
  const bank={q1:{options:['a','b'],correct:[1]}};
