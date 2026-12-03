@@ -9,6 +9,8 @@
 - lab: null or title, goal, artifact, prerequisites, challenge, nonempty steps. Each step: title, purpose, command, meaning, expected, question, recovery. The supplied view is for technical CLI practice; replace it locally for other performance types.
 - clips: kind (summary/retrieval), title, video, transcript; local media paths under assets/. Render actual media with a suitable tool before registration. Keep subtitles with the media; adapt the local review renderer to attach tracks when needed.
 
+Optional `cover`: `{ "question": "What should the learner be able to explain?", "image": "assets/model.svg", "alt": "What relationship the figure shows" }`. All strings; if an image is provided it must be a real local asset with nonblank alternative text. Without artwork the desktop cover links the first three blocks instead. The textbook's title and first-section link are derived from the lesson; quizzes, labs and record keys do not depend on cover metadata. Do not put credentials, remote images or stock topic art in the cover.
+
 Optional block.diagram has type, caption, nodes and edges:
 
 ```json

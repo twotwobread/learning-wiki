@@ -26,6 +26,12 @@ python3 -B ./my-course/studio/build.py ./my-course/source ./my-course/preview
 
 교재는 `preview/index.html`, 실습·Quiz·복습 영상은 별도 페이지입니다. 이후 빌드는 `preview-2` 같은 새 경로로 생성합니다. 브라우저 저장 범위는 경로에 따라 달라질 수 있으므로 이동 전에 기록을 내보내세요.
 
+## 읽기 화면과 시각 검토
+
+새 studio는 본문을 카드로 반복하지 않고, 읽기 폭·제목 위계·모바일 목차를 기본 제공한다. `lesson.json`의 선택 필드 `cover.question`에는 이 교재로 답할 질문을 적는다. 설명할 관계가 있다면 `cover.image`와 `cover.alt`로 로컬 그림을 지정하고, 없다면 기본 읽기 순서를 그대로 쓴다. 기존 원고는 변경 없이 빌드할 수 있으며 기존 프로젝트나 기록에 새 테마를 자동 적용하지 않는다.
+
+전체 단원을 만들기 전 **첫 화면과 가장 복잡한 본문**을 데스크톱과 모바일에서 모두 확인한다. [예시 화면 4장과 검토 기준](../skills/build-learning-materials/references/visual-review.md)은 그림의 의미, 읽는 순서, 표·코드와 보조 버튼의 비중을 중심으로 비교한다.
+
 ## 기능과 한계
 
 - 도식: 포함 관계·흐름·상태·비교를 구분. 복잡한 배치는 프로젝트의 전용 SVG/HTML로 확장.

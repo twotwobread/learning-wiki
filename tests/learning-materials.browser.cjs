@@ -33,7 +33,20 @@ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:pa
   await go('labs.html');await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError');};});
   await p.fill('#lab-card textarea','first step note');await p.click('#lab-next');await p.fill('#lab-card textarea','second step note');await p.click('#lab-prev');assert.equal(await p.locator('#lab-card textarea').inputValue(),'first step note');
   await p.click('[data-feedback="전체"]');await p.evaluate(()=>{URL.createObjectURL=b=>{window.exported=b;return 'blob:test';};});await p.click('#feedback-export');const notes=JSON.parse(await p.evaluate(()=>window.exported.text())).notes;assert.equal(notes['lab-step-0'],'first step note');assert.equal(notes['lab-step-1'],'second step note');await p.click('#feedback-close');
-  for(const size of [{width:1400,height:1000},{width:390,height:844}]){await p.setViewportSize(size);for(const f of ['index.html','labs.html','quiz.html','review.html']){await go(f);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),f);}}
+  for(const size of [{width:1400,height:1000},{width:390,height:844}]){
+   await p.setViewportSize(size);
+   for(const f of ['index.html','labs.html','quiz.html','review.html']){
+    await go(f);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),f);
+    assert.equal(await p.locator('nav a[aria-current=page]').getAttribute('href'),f);
+    assert.equal(await p.locator('#outline').isVisible(),size.width>700);
+    if(size.width===390){
+     await p.click('#outlineToggle');await p.reload();
+     assert.equal(await p.locator('#outline').isVisible(),true);
+     await p.click('#outlineToggle');
+    }
+   }
+  }
   assert.deepEqual(errors,[]);console.log('PASS encoded script path, concurrent tab feedback, reserved quiz IDs/import, failed-storage lab notes/export, mobile pages');
  }finally{if(browser)await browser.close();await fs.rm(temp,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});

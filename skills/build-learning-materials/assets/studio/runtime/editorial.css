@@ -1,0 +1,64 @@
+/* Shared reading surface. Subjects supply their own title, question and artwork. */
+:root {
+  --ink: #202b36; --muted: #596976; --paper: white; --line: #dfe4e9;
+  --teal: #285477; --light: #edf3f8; --gold: #b45e32;
+  --cover: #182633; --accent: #ffb387; --measure: 50rem;
+}
+body { word-break: keep-all; overflow-wrap: anywhere; }
+header { min-height: 58px; padding: 8px max(4vw,calc((100vw - 1190px)/2)); flex-direction: row; align-items: center; gap: 8px; }
+header nav { flex-wrap: nowrap; gap: 3px; }
+header nav a { padding: 6px 12px; font-size: 14px; font-weight: 650; color: #435362; text-decoration: none; border-radius: 5px; }
+header nav a[aria-current=page] { color: #8a3816; background: #fff0e6; }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font: 750 20px/1.2 system-ui; letter-spacing: -.04em; }
+.brand span { background: var(--cover); color: var(--accent); border-radius: 5px; padding: 0 5px; }
+#outlineToggle { background: transparent; color: #455664; border: 0; border-left: 1px solid var(--line); border-radius: 0; padding: 6px 9px; font-size: 12px; }
+.cover { background: var(--cover); color: white; border-bottom: 4px solid var(--accent); }
+.cover-inner { max-width: 1190px; margin: auto; padding: 44px 32px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 6%; align-items: center; }
+.cover h1 { font-size: clamp(34px,4.5vw,68px); line-height: 1.13; letter-spacing: -.06em; margin: 15px 0; }
+.cover p { max-width: 48ch; color: #d2dfe7; margin: 0 0 20px; }
+.kicker, .folio, #outline>strong { font: 650 11px/1.6 ui-monospace,monospace; letter-spacing: .11em; }
+.kicker { color: var(--accent); }
+.start { display: inline-flex; gap: 18px; align-items: center; background: var(--accent); color: #26333b; border-radius: 5px; padding: 8px 15px; text-decoration: none; font-weight: 700; }
+.plate { width: 100%; max-height: 19rem; object-fit: contain; }
+.itinerary { padding: 14px 0; border-top: 1px solid #667482; color: #dbe5ec; }
+.itinerary strong { color: var(--accent); font-size: 13px; }
+.itinerary ol { padding-left: 22px; }
+.itinerary a { color: inherit; }
+#storageNotice:empty { display: none; }
+.layout { max-width: 1190px; padding: 0 32px; grid-template-columns: 210px minmax(0,1fr); gap: clamp(24px,5vw,72px); }
+#outline { top: 76px; max-height: calc(100vh - 90px); padding: 28px 0 16px; border: 0; font-size: 13px; }
+#outline>strong { display: block; padding: 0 0 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+#outline a { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 7px 4px; color: var(--muted); line-height: 1.55; }
+#outline small { font: 11px/1.9 monospace; color: #805940; }
+main, .wide main { max-width: var(--measure); margin: 0 auto; padding: 30px 0 65px; }
+.goals { margin: 0; border: 0; font-size: 15px; }
+.reading { padding: 34px 0; border-top: 1px solid var(--line); }
+.folio { color: #9b441f; }
+.reading h2 { font-size: clamp(25px,2.5vw,36px); letter-spacing: -.045em; margin: 8px 0 21px; }
+.reading h3 { margin-top: 26px; font-size: 20px; }
+main :not(pre)>code { padding: 2px 5px; background: var(--light); border-radius: 4px; font-size: .9em; }
+pre { background: #192936; color: #e2edf4; }
+th,td { border-width: 0 0 1px; }
+.section-note,.feedback-launch { position: static; border: 0; background: none; color: var(--muted); font-size: 12px; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+footer { border-top: 1px solid var(--line); }
+dialog { text-align: left; font-size: 16px; }
+:target { scroll-margin-top: 80px; }
+@media(max-width:900px) {
+  .layout { grid-template-columns: 160px minmax(0,1fr); padding: 0 20px; gap: 20px; }
+  .quiz-layout { grid-template-columns: 1fr; }
+  #palette { position: static; }
+}
+@media(max-width:700px) {
+  header { min-height: 48px; padding: 6px 10px; position: sticky; top: 0; }
+  .brand { font-size: 15px; gap: 5px; }
+  header nav { gap: 0; } header nav a { padding: 6px; font-size: 12px; }
+  #outlineToggle { padding: 6px 4px; font-size: 11px; }
+  .cover-inner { display: flex; flex-direction: column; align-items: stretch; gap: 15px; padding: 24px 18px; }
+  .plate { max-height: 11rem; } .itinerary { display: none; }
+  .layout { display: flex; gap: 0; padding: 0 16px; }
+  #outline { max-height: 220px; padding-top: 10px; }
+  main,.wide main { padding: 16px 0 45px; }
+  .reading { padding: 24px 0; }
+  td,th { min-width: 0; padding: 8px; }
+  :target { scroll-margin-top: 58px; }
+}
